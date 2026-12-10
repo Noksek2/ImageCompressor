@@ -1,92 +1,166 @@
-﻿// ImageCompressor v0.2.1 update 260508
+﻿// ImageCompressor v0.2.4 update 261224
 // https://github.com/Noksek2/ImageCompressor
-// MIT License (I don't care License but)
+// MIT License (I don't care License but please help me)
 
 
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Security.Policy;
 using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
+using System.Xml.Schema;
+//using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using System.Threading;
-using System.Diagnostics.Eventing.Reader;
-using System.Text.RegularExpressions;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
+
 namespace ImageCompressor
 {
+
     public partial class ImageCompressor : Form
     {
+        //Format means extension.
         enum ComboFormatType : int
         {
             ToPng = 0,
             ToJpg = 1,
             ToBmp = 2,
             ToWebp = 3,
+            ToIco = 4,
         }
-        bool comboCheck;
-        string[] formatStrings = { ".png", ".jpeg", ".bmp", ".webp", ".webp", ".jpg" };
-        List<Control> actControls;
-        struct IMCConvInfo {
+
+        //Convert structure using later
+        struct IMCConvInfo
+        {
             ComboFormatType org_ext;
             ComboFormatType conv_ext;
             int conv_rotation;
         };
 
+        //formatStringList
+        static readonly string[] formatStrings = { ".png", ".jpeg", ".bmp", ".webp", ".webp", ".jpg" };
+
+        //Controls will be disabled when convert starts, or error, etc.
+        //So I needs control list.
+        List<Control> actControls;
+        UpdateChecker updateChecker;
 
         public ImageCompressor()
         {
             InitializeComponent();
-            button1.Enabled = false;
-            buttonPath.Enabled = false;
+            buttonConvert.Enabled = false;
+            buttonSetPath.Enabled = false;
             textBoxPath.Enabled = false;
-            checkBoxFolder.Checked = true;
+            checkboxOutputFolder.Checked = true;
 
             radioSize.Checked = false;
             numericHeight.Enabled = numericWidth.Enabled = false;
 
-            actControls = new List<Control>();
+            //add controls to unable/show
+            actControls =
+            [
+                groupBoxImageOption,
+                groupBoxPathOption,
+                groupBoxMessageOption,
+                groupBoxImageSize,
+                buttonClearMessage,
+                buttonProgramInfo,
+            ];
+            var toolTip = new System.Windows.Forms.ToolTip
+            {
+                ToolTipTitle = "Info",
+                InitialDelay = 500,   // 마우스를 올린 후 나타나기까지 대기 시간 (ms)
+                AutoPopDelay = 3000,  // 표시 유지 시간 (ms)
+                ReshowDelay = 200,    // 다른 컨트롤로 이동 시 다시 나타나는 시간 (ms)
+                IsBalloon = true      // 말풍선 모양 사용 여부
+            };
 
-            actControls.Add(groupBox1);
-            actControls.Add(groupBox2);
-            actControls.Add(groupBox3);
-            actControls.Add(groupBox4);
-            actControls.Add(button2);
-            actControls.Add(button3);
+            //2. 저장 경로 옵션 (Save & Path Options)
+            //
+            //• path option: Configure output save path
+            //• save mode: Choose where to save converted files
+            //	• auto: Save relative to each source image's folder
+            //	• path: Save all files to a single specified folder
+            //• output folder: Name of the folder created for converted images (valid characters only). In Auto mode, this folder is created inside each image's original directory.
+            //	• 더 짧게 쓸 때: Output folder name (alphanumeric/identifier format only). Created inside each source folder when using Auto mode.
+            //• suffix: Text added to the end of converted filenames (예: image → image_converted)
+            //
+            //3. 알림 메시지 옵션 (Message Options)
+            //
+            //• message option: Set notification level
+            //	• show all: Show all messages (both success and errors)
+            //	• only error: Show error messages only
+            //	• none: Do not show any messages (또는 Disable notifications)
 
+            toolTip.SetToolTip(labelFormat, "Set Result Format (.png, .jpeg, .bmp, .webp, .ico).");
+
+            toolTip.SetToolTip(labelRotation, "Set Rotation(0, 90, 180, 270 deg) of Image");
+            toolTip.SetToolTip(labelQuality, "Set Quality(55~98) of Image - for jpeg.\r\n85~92 Recommended.");
+            toolTip.SetToolTip(labelFlip, "Set Flip Mode(None, X, Y)");
+
+            toolTip.SetToolTip(groupBoxImageSize, "Image Size Option");
+
+            //toolTip.SetToolTip(labelStretch, "Set Fill Mode\r\nNone: Keep original size \r\n• Fill: Stretch(Fill) to fit target size");
+            toolTip.SetToolTip(labelBGColor, "Fill Background color for empty margins");
+            toolTip.SetToolTip(radioRatio, "Set aspect ratio (original ratio = 100%)");
+            toolTip.SetToolTip(radioSize, "Set custom pixel size (width x height)");
+
+            toolTip.SetToolTip(groupBoxPathOption, "Configure option of save/output path");
+            toolTip.SetToolTip(labelSaveMode, "Choose a mode where to save converted image files");
+            toolTip.SetToolTip(buttonSaveMode, "Auto : Save relative to each source image's folder\r\npath: Save all files to a single specified folder");
+
+            toolTip.SetToolTip(checkboxOutputFolder, "Output folder name (alphanumeric/identifier format only). \r\nCreated inside each source folder when using Auto mode.");
+            toolTip.SetToolTip(checkboxSuffix, "Text added to the end of converted filenames (ex: image -> image_copy)");
+
+            toolTip.SetToolTip(groupBoxMessageOption, "Set Message Option\r\n"
+             + "show all: Show all messages (both success and errors)\r\n"
+             + "only error: Show error messages only\r\n"
+             + "none: Disable messages\r\n");
+
+            //actControls.Add(textBox_outputfolder);
         }
 
         void GetFilenameAndPath(out string orgpath, out string newpath, out string filename, string file)
         {
 
-            int pidx = 0;
-            for (int i = file.Length - 1; i >= 0; i--)
-            {
-                if (file[i] == '\\') { pidx = i + 1; break; }
-            }
+            int pidx = file.LastIndexOf('\\') + 1 ;
 
+            //Same as
+            //for (int i = file.Length - 1; i >= 0; i--)
+            //{
+            //    if (file[i] == '\\') { pidx = i + 1; break; }
+            //}
+
+            
             orgpath = file.Substring(0, pidx);
             if (buttonSaveMode.Text == "Auto")
                 newpath = orgpath;
             else newpath = textBoxPath.Text;
-            if (checkBoxFolder.Checked)
+            if (checkboxOutputFolder.Checked)
                 newpath += textBox_outputfolder.Text + "\\";
             filename = file.Substring(pidx);
         }
         //orgfile -> filename.ext
         void GetFilenameExceptFormat(out string filename, out string ext, string orgfile)
         {
-            int idx = 0;
-            for (int i = orgfile.Length - 1; i >= 0; i--)
-            {
-                if (orgfile[i] == '.') { idx = i; break; }
-            }
+            int idx = orgfile.LastIndexOf('.');
+            //for (int i = orgfile.Length - 1; i >= 0; i--)
+            //{
+            //    if (orgfile[i] == '.') { idx = i; break; }
+            //}
             filename = orgfile.Substring(0, idx);
             ext = orgfile.Substring(idx);
         }
@@ -194,7 +268,7 @@ namespace ImageCompressor
 
         void ConvertImageQuality(string path, string newfile, string orgext)
         {
-			// -> imagesize
+            // -> imagesize
             int width = 0, height = 0;
             Bitmap bmp;
             string convext = formatStrings[comboBox1.SelectedIndex];
@@ -280,7 +354,7 @@ namespace ImageCompressor
             }
             //comboRotation.SelectedIndex * 90 = rotation angle
             bmp.RotateFlip(GetBitmapRotateFlipType(comboRotation.SelectedIndex));
-			//last function => rotate??
+            //last function => rotate??
 
             if (checkBoxDelorg.Checked) // del 체크 -> 지움
             {
@@ -290,7 +364,7 @@ namespace ImageCompressor
             {
                 WebP.SaveLossy(bmp, newfile, (int)numericScroll.Value);
             }
-            else if (String.Compare(convext, ".jpg") == 0 || String.Compare(convext, ".jpg") == 0)
+            else if (String.Compare(convext, ".jpg") == 0 || String.Compare(convext, ".jpeg") == 0)
             {
                 WebP.SaveLossy(bmp, newfile, (int)numericScroll.Value);
             }
@@ -303,7 +377,7 @@ namespace ImageCompressor
             GetFilenameAndPath(out orgpath, out newpath, out orgfile, file);
             GetFilenameExceptFormat(out filename, out ext, orgfile);
             newfile = filename;
-            if (checkBox_suffix.Checked)
+            if (checkboxSuffix.Checked)
                 newfile += textBox_suffix.Text;
             newfile += formatStrings[comboBox1.SelectedIndex];
         }
@@ -314,18 +388,19 @@ namespace ImageCompressor
             //2. Auto Mode -> Path text != null
             //3. output textBox should be [a-zA-Z0-9]+
 
-            if (!button1.Enabled) return false;
+            if (!buttonConvert.Enabled) return false;
 
-            if (buttonSaveMode.Text != "Auto"){
-				//no Automode(=Path Mode), no path
+            if (buttonSaveMode.Text != "Auto")
+            {
+                //no Automode(=Path Mode), no path
                 if (textBoxPath.Text == "")
                 {
                     textBox1.Text = "Set the path to save the images\r\n"; return false;
                 }
-			}
-            if (checkBoxFolder.Checked)
+            }
+            if (checkboxOutputFolder.Checked)
             {
-				//match output path regex
+                //match output path regex
                 if (!Regex.IsMatch(textBox_outputfolder.Text, @"[_a-zA-Z0-9]+$"))
                 {
                     textBox1.Text = $"Invalid output folder name:\"{textBox_outputfolder.Text}\" Pattern : [_a-zA-Z0-9]+\r\n"; return false;
@@ -338,10 +413,13 @@ namespace ImageCompressor
             fileNames = null;
             var dlg = new OpenFileDialog();
             dlg.Multiselect = true;
-            dlg.Filter = "All Image Files(*.jpg,*.jpeg,*.bmp,*.png,*.webp)" +
-                "|*.jpg;*.jpeg;*.png;*.bmp;*.webp|jpg files(*.jpg, *.jpeg)|*.jpg;*.jpeg" +
-                "|png files(*.png)|*.png|bmp files(*.bmp)|*.bmp" +
-                "|webp files(*.webp)|*.webp";
+            dlg.Filter = "All Image Files(*.jpg,*.jpeg,*.bmp,*.png,*.webp,*.ico)" +
+                "|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.ico" +
+                "|jpg files(*.jpg, *.jpeg)|*.jpg;*.jpeg" +
+                "|png files(*.png)|*.png" +
+                "|bmp files(*.bmp)|*.bmp" +
+                "|webp files(*.webp)|*.webp" +
+                "|ico files(*.ico)|*.ico";
             if (dlg.ShowDialog() != DialogResult.OK)
                 return false;
 
@@ -444,7 +522,7 @@ namespace ImageCompressor
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
 
-            button1.Enabled = true;
+            buttonConvert.Enabled = true;
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -476,19 +554,19 @@ namespace ImageCompressor
 
         private void buttonSaveMode_Click(object sender, EventArgs e)
         {
-            if (buttonSaveMode.Text == "Auto") buttonSaveMode.Text = "Setup";
+            if (buttonSaveMode.Text == "Auto") buttonSaveMode.Text = "Path";
             else buttonSaveMode.Text = "Auto";
 
             if (buttonSaveMode.Text == "Auto")
             {
-                buttonPath.Enabled = false;
+                buttonSetPath.Enabled = false;
                 textBoxPath.Enabled = false;
                 //checkBoxFolder.Checked = true;
                 //checkBoxFolder.Enabled = false;
             }
             else
             {
-                buttonPath.Enabled = true;
+                buttonSetPath.Enabled = true;
                 textBoxPath.Enabled = true;
                 //checkBoxFolder.Checked = true;
                 //checkBoxFolder.Enabled = true;
@@ -577,7 +655,7 @@ namespace ImageCompressor
         {
 
         }
-		//only identifier
+        //only identifier
         private void textBox2_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (!('A' <= e.KeyChar && e.KeyChar <= 'Z') && !('a' <= e.KeyChar && e.KeyChar <= 'z')
@@ -587,7 +665,7 @@ namespace ImageCompressor
 
         private void checkBoxFolder_CheckedChanged(object sender, EventArgs e)
         {
-            textBox_outputfolder.Enabled = checkBoxFolder.Checked;
+            textBox_outputfolder.Enabled = checkboxOutputFolder.Checked;
         }
 
         private void checkBoxDelorg_CheckedChanged(object sender, EventArgs e)
@@ -600,7 +678,7 @@ namespace ImageCompressor
 
         private void checkBox_suffix_CheckedChanged(object sender, EventArgs e)
         {
-            textBox_suffix.Enabled = checkBox_suffix.Checked;
+            textBox_suffix.Enabled = checkboxSuffix.Checked;
         }
 
         private void checkBoxOverwrite_CheckedChanged(object sender, EventArgs e)
@@ -611,7 +689,7 @@ namespace ImageCompressor
         {
 
         }
-		//Set Bgcolor in Scratch mode
+        //Set Bgcolor in Scratch mode
         private void button4_Click_1(object sender, EventArgs e)
         {
             if (colorDialog1.ShowDialog() == DialogResult.OK)
@@ -624,5 +702,77 @@ namespace ImageCompressor
         {
 
         }
+
+        //when private repo,
+        //_httpClient.DefaultRequestHeaders.Authorization = 
+        //new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "YOUR_GITHUB_TOKEN");
+        private void buttonCheckUpdate_Click(object sender, EventArgs e)
+        {
+            EnableControls(false);
+            buttonCheckUpdate.Enabled = false;
+            try
+            {
+                UpdateChecker.CheckLatestTagFromRepo("Noksek2", "ImageCompressor", "0.2.4");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Update Check Failed: {ex.Message}", "Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            EnableControls(true);
+            buttonCheckUpdate.Enabled = true;
+        }
+    }
+    public class UpdateChecker
+    {
+
+        private static readonly HttpClient client = new HttpClient();
+
+        public static async Task<string> GetLatestTagFromRepo(string owner, string repo)
+        {
+            // GitHub API should use User-Agent header, or 403 Forbidden returned. : (
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("MyCSharpApp-UpdateChecker");
+
+            string url = $"https://github.com/{owner}/{repo}/releases/latest";
+            //read header;
+            using HttpResponseMessage response
+                = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            Uri? resultUri = response.RequestMessage?.RequestUri;
+            if (resultUri != null)
+            {
+                string path = resultUri.AbsolutePath;
+                string resTag = path.Substring(path.LastIndexOf('/') + 1);
+                return resTag;
+            }
+            return string.Empty;
+        }
+        public static async void CheckLatestTagFromRepo(string owner, string repo, string tag)
+        {
+            var latestTagText = await UpdateChecker.GetLatestTagFromRepo(owner, repo);
+
+            Version latestVersion = new Version(latestTagText.TrimStart('v', 'V'));
+            Version currentVersion = new Version(tag);
+
+            //CheckForUpdateAsync
+            if (latestVersion > currentVersion)
+            {
+                MessageBox.Show($"New Update Available! {currentVersion} -> {latestVersion}");
+                //Console.WriteLine($"Download Page: {releaseUrl}");
+            }
+            else if (latestVersion < currentVersion)
+            {
+                Console.WriteLine($"New Update Available! ({currentVersion} -> {latestVersion})");
+                MessageBox.Show($"Test mode, Repo Not Updated Yet curr:v({tag}), late:v({latestVersion})");
+                MessageBox.Show($"It's Already updated. v({tag})");
+            }
+            else
+            {
+                MessageBox.Show($"It's Already updated. v{tag}");
+            }
+        }
     }
 }
+
+
+
