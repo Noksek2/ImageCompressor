@@ -9,6 +9,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -25,31 +26,16 @@ using System.Xml.Schema;
 //using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolBar;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace ImageCompressor
 {
+    
 
     public partial class ImageCompressor : Form
     {
-        //Format means extension.
-        enum ComboFormatType : int
-        {
-            ToPng = 0,
-            ToJpg = 1,
-            ToBmp = 2,
-            ToWebp = 3,
-            ToIco = 4,
-        }
-
-        //Convert structure using later
-        struct IMCConvInfo
-        {
-            ComboFormatType org_ext;
-            ComboFormatType conv_ext;
-            int conv_rotation;
-        };
-
+        
         //formatStringList
         static readonly string[] formatStrings = { ".png", ".jpeg", ".bmp", ".webp", ".webp", ".jpg" };
 
@@ -61,6 +47,13 @@ namespace ImageCompressor
         public ImageCompressor()
         {
             InitializeComponent();
+            InitControlls();
+            //add controls to unable/show
+            
+            InitToolTip();
+        }
+        void InitControlls()
+        {
             buttonConvert.Enabled = false;
             buttonSetPath.Enabled = false;
             textBoxPath.Enabled = false;
@@ -69,7 +62,9 @@ namespace ImageCompressor
             radioSize.Checked = false;
             numericHeight.Enabled = numericWidth.Enabled = false;
 
-            //add controls to unable/show
+        }
+        void InitActControlls()
+        {
             actControls =
             [
                 groupBoxImageOption,
@@ -79,6 +74,9 @@ namespace ImageCompressor
                 buttonClearMessage,
                 buttonProgramInfo,
             ];
+        }
+        void InitToolTip()
+        {
             var toolTip = new System.Windows.Forms.ToolTip
             {
                 ToolTipTitle = "Info",
@@ -133,6 +131,7 @@ namespace ImageCompressor
             //actControls.Add(textBox_outputfolder);
         }
 
+
         void GetFilenameAndPath(out string orgpath, out string newpath, out string filename, string file)
         {
 
@@ -164,107 +163,7 @@ namespace ImageCompressor
             filename = orgfile.Substring(0, idx);
             ext = orgfile.Substring(idx);
         }
-        private static ImageCodecInfo GetEncoderInfo(String mimeType)
-        {
-            int j;
-            ImageCodecInfo[] encoders;
-            encoders = ImageCodecInfo.GetImageEncoders();
-            for (j = 0; j < encoders.Length; ++j)
-            {
-                if (encoders[j].MimeType == mimeType)
-                    return encoders[j];
-            }
-            return null;
-        }
-        //SwapRGBChannel For WEBP (ARGB <-> RGBA)
-        void SwapRGBChannel(Bitmap bmp)
-        {
-            // 픽셀 포맷 확인 (주로 24bppRgb, 32bppArgb에서 발생)
-            if (bmp.PixelFormat != PixelFormat.Format24bppRgb &&
-                bmp.PixelFormat != PixelFormat.Format32bppArgb)
-            {
-                // 다른 포맷은 일단 보류 (혹은 예외 처리)
-                // 8bpp Indexed 등은 팔레트를 수정해야 함
-                return;
-            }
 
-            int bytesPerPixel = Image.GetPixelFormatSize(bmp.PixelFormat) / 8;
-            if (bytesPerPixel < 3) return; // 24비트 미만은 R,G,B가 다 없음
-
-            var rect = new Rectangle(0, 0, bmp.Width, bmp.Height);
-            var bmpData = bmp.LockBits(rect, ImageLockMode.ReadWrite, bmp.PixelFormat);
-
-            IntPtr ptr = bmpData.Scan0;
-            int byteCount = Math.Abs(bmpData.Stride) * bmp.Height;
-            byte[] pixels = new byte[byteCount];
-            System.Runtime.InteropServices.Marshal.Copy(ptr, pixels, 0, byteCount);
-
-            // 픽셀 순회 (B-G-R -> R-G-B)
-            for (int i = 0; i < byteCount; i += bytesPerPixel)
-            {
-                byte temp = pixels[i];     // Blue
-                pixels[i] = pixels[i + 2]; // Red
-                pixels[i + 2] = temp;      // Blue
-                                           // (i + 1)은 Green이므로 건드리지 않음
-                                           // (i + 3)은 Alpha이므로 건드리지 않음
-            }
-
-            System.Runtime.InteropServices.Marshal.Copy(pixels, 0, ptr, byteCount);
-            bmp.UnlockBits(bmpData);
-        }
-        RotateFlipType GetBitmapRotateFlipType(int idx)
-        {
-            int[] map ={
-				// 0,4,6,
-				(int)RotateFlipType.RotateNoneFlipNone,
-                (int)RotateFlipType.RotateNoneFlipX,
-                (int)RotateFlipType.RotateNoneFlipY,
-				
-				//2,6,4,
-                (int)RotateFlipType.Rotate90FlipNone,
-                (int)RotateFlipType.Rotate90FlipX,
-                (int)RotateFlipType.Rotate90FlipY,
-				
-                //1,5,7,
-				(int)RotateFlipType.Rotate180FlipNone,
-                (int)RotateFlipType.Rotate180FlipX,
-                (int)RotateFlipType.Rotate180FlipY,
-
-                //3,7,5
-				(int)RotateFlipType.Rotate270FlipNone,
-                (int)RotateFlipType.Rotate270FlipX,
-                (int)RotateFlipType.Rotate270FlipY,
-            };
-            return (RotateFlipType)map[comboRotation.SelectedIndex * 3 + comboFlip.SelectedIndex];
-        }
-        Bitmap CreateLetterBoxBitmap(Bitmap srcBmp, int resW, int resH, Color bgColor)
-        {
-            Bitmap resBmp = new Bitmap(resW, resH, srcBmp.PixelFormat);
-            using (Graphics g = Graphics.FromImage(resBmp))
-            {
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-                g.Clear(bgColor);
-
-                float ratioX = (float)resW / srcBmp.Width;
-                float ratioY = (float)resH / srcBmp.Height;
-
-                float ratio = Math.Min(ratioX, ratioY);
-
-                // 5. 새 크기 계산
-                int newW = (int)(srcBmp.Width * ratio);
-                int newH = (int)(srcBmp.Height * ratio);
-
-                // 6. 중앙 배치를 위한 시작 좌표(X, Y) 계산
-                int posX = (resW - newW) / 2;
-                int posY = (resH - newH) / 2;
-
-                // 7. 여백이 있는 도화지 중앙에 원본 이미지 그리기
-                g.DrawImage(srcBmp, posX, posY, newW, newH);
-            }
-            return resBmp;
-        }
 
         void ConvertImageQuality(string path, string newfile, string orgext)
         {
@@ -370,6 +269,134 @@ namespace ImageCompressor
             }
             else bmp.Save(newfile, info, encodeParas);
             bmp.Dispose();
+        }
+
+
+        private static ImageCodecInfo GetEncoderInfo(String mimeType)
+        {
+            int j;
+            ImageCodecInfo[] encoders;
+            encoders = ImageCodecInfo.GetImageEncoders();
+            for (j = 0; j < encoders.Length; ++j)
+            {
+                if (encoders[j].MimeType == mimeType)
+                    return encoders[j];
+            }
+            return null;
+        }
+        //SwapRGBChannel For WEBP (ARGB <-> RGBA)
+        void SwapRGBChannel(Bitmap bmp)
+        {
+            // 픽셀 포맷 확인 (주로 24bppRgb, 32bppArgb에서 발생)
+            if (bmp.PixelFormat != PixelFormat.Format24bppRgb &&
+                bmp.PixelFormat != PixelFormat.Format32bppArgb)
+            {
+                // 다른 포맷은 일단 보류 (혹은 예외 처리)
+                // 8bpp Indexed 등은 팔레트를 수정해야 함
+                return;
+            }
+
+            int bytesPerPixel = Image.GetPixelFormatSize(bmp.PixelFormat) / 8;
+            if (bytesPerPixel < 3) return; // 24비트 미만은 R,G,B가 다 없음
+
+            var rect = new Rectangle(0, 0, bmp.Width, bmp.Height);
+            var bmpData = bmp.LockBits(rect, ImageLockMode.ReadWrite, bmp.PixelFormat);
+
+            IntPtr ptr = bmpData.Scan0;
+            int byteCount = Math.Abs(bmpData.Stride) * bmp.Height;
+            byte[] pixels = new byte[byteCount];
+            System.Runtime.InteropServices.Marshal.Copy(ptr, pixels, 0, byteCount);
+
+            // 픽셀 순회 (B-G-R -> R-G-B)
+            for (int i = 0; i < byteCount; i += bytesPerPixel)
+            {
+                byte temp = pixels[i];     // Blue
+                pixels[i] = pixels[i + 2]; // Red
+                pixels[i + 2] = temp;      // Blue
+                                           // (i + 1)은 Green이므로 건드리지 않음
+                                           // (i + 3)은 Alpha이므로 건드리지 않음
+            }
+
+            System.Runtime.InteropServices.Marshal.Copy(pixels, 0, ptr, byteCount);
+            bmp.UnlockBits(bmpData);
+        }
+        RotateFlipType GetBitmapRotateFlipType(int idx)
+        {
+            int[] map ={
+				// 0,4,6,
+				(int)RotateFlipType.RotateNoneFlipNone,
+                (int)RotateFlipType.RotateNoneFlipX,
+                (int)RotateFlipType.RotateNoneFlipY,
+				
+				//2,6,4,
+                (int)RotateFlipType.Rotate90FlipNone,
+                (int)RotateFlipType.Rotate90FlipX,
+                (int)RotateFlipType.Rotate90FlipY,
+				
+                //1,5,7,
+				(int)RotateFlipType.Rotate180FlipNone,
+                (int)RotateFlipType.Rotate180FlipX,
+                (int)RotateFlipType.Rotate180FlipY,
+
+                //3,7,5
+				(int)RotateFlipType.Rotate270FlipNone,
+                (int)RotateFlipType.Rotate270FlipX,
+                (int)RotateFlipType.Rotate270FlipY,
+            };
+            return (RotateFlipType)map[comboRotation.SelectedIndex * 3 + comboFlip.SelectedIndex];
+        }
+        Bitmap CreateLetterBoxBitmap(Bitmap srcBmp, int resW, int resH, Color bgColor)
+        {
+            Bitmap resBmp = new Bitmap(resW, resH, srcBmp.PixelFormat);
+            using (Graphics g = Graphics.FromImage(resBmp))
+            {
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                g.Clear(bgColor);
+
+                float ratioX = (float)resW / srcBmp.Width;
+                float ratioY = (float)resH / srcBmp.Height;
+
+                float ratio = Math.Min(ratioX, ratioY);
+
+                // 5. 새 크기 계산
+                int newW = (int)(srcBmp.Width * ratio);
+                int newH = (int)(srcBmp.Height * ratio);
+
+                // 6. 중앙 배치를 위한 시작 좌표(X, Y) 계산
+                int posX = (resW - newW) / 2;
+                int posY = (resH - newH) / 2;
+
+                // 7. 여백이 있는 도화지 중앙에 원본 이미지 그리기
+                g.DrawImage(srcBmp, posX, posY, newW, newH);
+            }
+            return resBmp;
+        }
+        private void Convert()
+        {
+            var convInfo = new IMCConvInfo();
+
+            var szopt = new IMCSizeRatioOption();
+
+            szopt.isRatioMode = radioRatio.Checked;
+            if (szopt.isRatioMode)
+            {
+                szopt.wRatio = (float)numericRatioW.Value;
+                szopt.hRatio = (float)numericRatioH.Value;
+            }
+            else
+            {
+                szopt.width = (int)numericWidth.Value;
+                szopt.height = (int)numericHeight.Value;
+            }
+            convInfo.sizeRatioOption = szopt;
+
+            var imgopt = new IMCImageOption();
+            //imgopt.ext = ;
+            imgopt.quality = (int)numericScroll.Value;
+
+            var imgConv = new ImageConverter(convInfo);
         }
         void GetNewFileName(string file, out string orgpath, out string newpath, out string newfile, out string ext)
         {
@@ -764,7 +791,6 @@ namespace ImageCompressor
             {
                 Console.WriteLine($"New Update Available! ({currentVersion} -> {latestVersion})");
                 MessageBox.Show($"Test mode, Repo Not Updated Yet curr:v({tag}), late:v({latestVersion})");
-                MessageBox.Show($"It's Already updated. v({tag})");
             }
             else
             {
@@ -772,6 +798,8 @@ namespace ImageCompressor
             }
         }
     }
+
+
 }
 
 

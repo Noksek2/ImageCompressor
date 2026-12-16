@@ -669,7 +669,7 @@ namespace ImageCompressor
             Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             MaximizeBox = false;
             Name = "ImageCompressor";
-            Text = "ImageCompressor 0.2.4-beta (update 261211, by Noksek2)";
+            Text = "ImageCompressor 0.2.4-beta (update 261216, by Noksek2)";
             Load += ImageConvert_Load;
             DragDrop += ImageConvert_DragDrop;
             DragEnter += ImageConvert_DragEnter;
