@@ -701,11 +701,12 @@ namespace ImageCompressor
             // 
             // buttonExText
             // 
-            buttonExText.Location = new System.Drawing.Point(681, 843);
+            buttonExText.Enabled = false;
+            buttonExText.Location = new System.Drawing.Point(803, 811);
             buttonExText.Name = "buttonExText";
-            buttonExText.Size = new System.Drawing.Size(112, 34);
+            buttonExText.Size = new System.Drawing.Size(145, 34);
             buttonExText.TabIndex = 31;
-            buttonExText.Text = "button1";
+            buttonExText.Text = "exceptiontest";
             buttonExText.UseVisualStyleBackColor = true;
             buttonExText.Click += buttonExText_Click;
             // 
@@ -715,7 +716,7 @@ namespace ImageCompressor
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            ClientSize = new System.Drawing.Size(789, 887);
+            ClientSize = new System.Drawing.Size(791, 887);
             Controls.Add(buttonExText);
             Controls.Add(labelProgress);
             Controls.Add(progressBarConv);
