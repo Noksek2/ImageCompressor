@@ -15,6 +15,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics.X86;
 using System.Security.Policy;
 using System.Text;
 using System.Text.Json;
@@ -38,7 +39,7 @@ namespace ImageCompressor
     {
 
         //formatStringList
-        static readonly string[] formatStrings = { ".png", ".jpeg", ".bmp", ".webp", ".webp", ".jpg" };
+        static readonly string[] formatStrings = { ".png", ".jpeg", ".bmp", ".webp" };
 
         //Controls will be disabled when convert starts, or error, etc.
         //So I needs control list.
@@ -113,11 +114,13 @@ namespace ImageCompressor
             toolTip.SetToolTip(labelRotation, "Set Rotation(0, 90, 180, 270 deg) of Image");
             toolTip.SetToolTip(labelQuality, "Set Quality(55~98) of Image - for jpeg.\r\n85~92 Recommended.");
             toolTip.SetToolTip(labelFlip, "Set Flip Mode(None, X, Y)");
+            toolTip.SetToolTip(comboFlip, "Set Flip Mode(None, X, Y)");
 
             toolTip.SetToolTip(groupBoxImageSize, "Image Size Option");
 
             //toolTip.SetToolTip(labelStretch, "Set Fill Mode\r\nNone: Keep original size \r\n• Fill: Stretch(Fill) to fit target size");
             toolTip.SetToolTip(labelBGColor, "Fill Background color for empty margins");
+            toolTip.SetToolTip(buttonBg, "Fill Background color for empty margins");
             toolTip.SetToolTip(radioRatio, "Set aspect ratio (original ratio = 100%)");
             toolTip.SetToolTip(radioSize, "Set custom pixel size (width x height)");
 
@@ -157,15 +160,22 @@ namespace ImageCompressor
             filename = file.Substring(pidx);
         }
         //orgfile -> filename.ext
-        void GetFilenameExceptFormat(out string filename, out string ext, string orgfile)
+        bool GetFilenameExceptFormat(out string filename, out string ext, string orgfile)
         {
             int idx = orgfile.LastIndexOf('.');
+            if (idx == -1)
+            {
+                filename = string.Empty;
+                ext = string.Empty;
+                return false;
+            }
             //for (int i = orgfile.Length - 1; i >= 0; i--)
             //{
             //    if (orgfile[i] == '.') { idx = i; break; }
             //}
             filename = orgfile.Substring(0, idx);
             ext = orgfile.Substring(idx);
+            return true;
         }
 
 
@@ -192,7 +202,6 @@ namespace ImageCompressor
                 {
                     width = (int)(numericRatioW.Value * (decimal)bmp.Width / (decimal)100.0);
                     height = (int)(numericRatioH.Value * (decimal)bmp.Height / (decimal)100.0);
-
                 }
                 else
                 {
@@ -267,10 +276,10 @@ namespace ImageCompressor
             {
                 WebP.SaveLossy(bmp, newfile, (int)numericScroll.Value);
             }
-            else if (String.Compare(convext, ".jpg") == 0 || String.Compare(convext, ".jpeg") == 0)
-            {
-                WebP.SaveLossy(bmp, newfile, (int)numericScroll.Value);
-            }
+            //else if (String.Compare(convext, ".jpg") == 0 || String.Compare(convext, ".jpeg") == 0)
+            //{
+            //    WebP.SaveLossy(bmp, newfile, (int)numericScroll.Value);
+            //}
             else bmp.Save(newfile, info, encodeParas);
             bmp.Dispose();
         }
@@ -402,15 +411,18 @@ namespace ImageCompressor
 
             var imgConv = new ImageConverter(convInfo);
         }
-        void GetNewFileName(string file, out string orgpath, out string newpath, out string newfile, out string ext)
+        bool GetNewFileName(string file, out string orgpath, out string newpath, out string newfile, out string ext)
         {
-            string orgfile, filename;
+            string orgfile;
             GetFilenameAndPath(out orgpath, out newpath, out orgfile, file);
-            GetFilenameExceptFormat(out filename, out ext, orgfile);
-            newfile = filename;
+            if (!GetFilenameExceptFormat(out newfile, out ext, orgfile))
+            {
+                return false;
+            }
             if (checkboxSuffix.Checked)
                 newfile += textBox_suffix.Text;
             newfile += formatStrings[comboBox1.SelectedIndex];
+            return true;
         }
 
         bool IsAllowToConvert()
@@ -421,7 +433,7 @@ namespace ImageCompressor
 
             if (!buttonConvert.Enabled)
             {
-                textBox1.Text = "You should check Image Format options one more time.\r\n";
+                textBoxConvMessage.Text = "[Error] Invalid Error, Maybe You should check Image Format options. or I dont know. \r\n";
                 return false;
             }
 
@@ -430,7 +442,7 @@ namespace ImageCompressor
                 //no Automode(=Path Mode), no path
                 if (textBoxPath.Text == "")
                 {
-                    textBox1.Text = "Set the path to save the images\r\n"; return false;
+                    textBoxConvMessage.Text = "[Error] Set the path to save the images\r\n"; return false;
                 }
             }
             if (checkboxOutputFolder.Checked)
@@ -438,7 +450,7 @@ namespace ImageCompressor
                 //match output path regex
                 if (!Regex.IsMatch(textBox_outputfolder.Text, @"[_a-zA-Z0-9]+$"))
                 {
-                    textBox1.Text = $"Invalid output folder name:\"{textBox_outputfolder.Text}\" Pattern : [_a-zA-Z0-9]+\r\n"; return false;
+                    textBoxConvMessage.Text = $"[Error] Invalid output folder name:\"{textBox_outputfolder.Text}\" Pattern : [_a-zA-Z0-9]+\r\n"; return false;
                 }
             }
             return true;
@@ -471,20 +483,45 @@ namespace ImageCompressor
                     return true;
                 }
             }
+            if (String.Compare(ext, ".jpg") == 0)
+            {
+                return true;
+            }
             return false;
         }
         void AppendTextMsg(string s)
         {
             Action e = () =>
             {
-                textBox1.AppendText(s);
-                textBox1.SelectionStart = textBox1.Text.Length;
-                textBox1.ScrollToCaret();
+                textBoxConvMessage.AppendText(s);
+                textBoxConvMessage.SelectionStart = textBoxConvMessage.Text.Length;
+                textBoxConvMessage.ScrollToCaret();
             };
-            if (textBox1.InvokeRequired)
-                textBox1.Invoke(new MethodInvoker(e));
-            else e();
-
+            if (textBoxConvMessage.InvokeRequired)
+            {
+                textBoxConvMessage.Invoke(new MethodInvoker(e));
+            }
+            else
+            {
+                e();
+            }
+        }
+        void SetLabelProgress(string s)
+        {
+            Action el = () =>
+            {
+                labelProgress.Text = s;
+            };
+            if (labelProgress.InvokeRequired)
+            {
+                labelProgress.Invoke(el);
+            }
+            else el();
+        }
+        void AppendAndSetMessage(string s)
+        {
+            AppendTextMsg(s);
+            SetLabelProgress(s);
         }
         void ProcessProgressBar(int data)
         {
@@ -502,29 +539,36 @@ namespace ImageCompressor
             EnableControls(false); // Unable Controls
             ProcessProgressBar(0);
             int total = fileNames.Length;
-            if (total == 0)
+            if (total == 0) //Well never 
             {
-                AppendTextMsg("No Files :(\r\n");
-                return;
+                AppendAndSetMessage("[Error] No Files :(\r\n");
+                EnableControls(true); // Unable Controls
             }
 
             string orgpath, newpath, newfile, ext; //origin file path, new path, ext
             int suc = 0, fai = 0; //success count, failed count
 
             if (buttonSaveMode.Text != "Auto")
-                AppendTextMsg("Located in \"" + textBoxPath.Text + "\"\r\n");
+                AppendTextMsg("[Log] Located in \"" + textBoxPath.Text + "\"\r\n");
 
 
             foreach (var file_ in fileNames)
             {
-                ProcessProgressBar((int)((float)(suc + fai) / (float)total * 100.0f));
+                int nowCnt = suc + fai + 1;
+                ProcessProgressBar((int)((float)(nowCnt) / (float)total * 100.0f));
                 string file = file_.ToLower();
-                GetNewFileName(file, out orgpath, out newpath, out newfile, out ext);
+                string firstMsg = $"[{nowCnt}/{total}]\"{file}\" : ";
+                if (!GetNewFileName(file, out orgpath, out newpath, out newfile, out ext))
+                {
+                    AppendAndSetMessage($"{firstMsg}Invalid File Name!!\r\n");
+                    continue;
+                }
+
                 if (isDrop)
                 {
                     if (!CheckImgFormat(ext))
                     {
-                        AppendTextMsg("!! File not supported \"" + file + "\"!!\r\n");
+                        AppendAndSetMessage($"{firstMsg}File not supported !!\r\n");
                         fai++;
                         continue;
                     }
@@ -535,7 +579,7 @@ namespace ImageCompressor
                     try { Directory.CreateDirectory(newpath); }
                     catch (Exception ex)
                     {
-                        AppendTextMsg($"!!Failed to create directory!! \"{newpath}\" \r\n");
+                        AppendAndSetMessage($"{firstMsg}Failed to create directory \"{newpath}\"!! \r\n");
                         fai++;
                         continue;
                     }
@@ -544,28 +588,32 @@ namespace ImageCompressor
                 {
                     if (System.IO.File.Exists(newpath + newfile))
                     {
-                        AppendTextMsg($"The file name is duplicated!! \"{newfile}\"\r\n");
+                        AppendAndSetMessage($"{firstMsg}The file name is duplicated!! \r\n");
                         fai++;
                         continue;
                     }
                 }
-                if (radioMsgshow.Checked) AppendTextMsg("[" + (suc + fai + 1) + "] Saving \"" + newfile + "\"...\r\n");
+                //if (radioMsgshow.Checked)
+                SetLabelProgress($"{firstMsg} Converting ... \r\n");
                 try
                 {
                     ConvertImageQuality(file, newpath + newfile, ext);
                     //img.Save(path + newfile,System.Drawing.Imaging.ImageFormat.Jpeg);
+                    AppendTextMsg($"{firstMsg} Success! \r\n");
                     suc += 1;
                 }
                 catch (Exception ex)
                 {
                     //label1.Text += "!! Failed to open \"" + file + "\"!!\n";
                     if (radioMsgshow.Checked || radioMsgerror.Checked)
-                        AppendTextMsg("!! Failed to save \"" + newfile + "\"!!\r\n" + "Msg : " + ex.Message + "\r\n");
+                        AppendAndSetMessage($"{firstMsg}Failed to save | msg : \"({ex.Message})\"\r\n");
                     fai += 1;
                 }
             }
-            ProcessProgressBar(100);
-            AppendTextMsg("=======Success:" + suc + ", Failed:" + fai + "=======\r\n\r\n");
+            ProcessProgressBar(0);
+            SetLabelProgress("Converting Finished!");
+            AppendTextMsg($"[Result] Success:{suc} Failed:{fai} Total:{total} \r\n\r\n");
+
             EnableControls(true); // Unable Controls
         }
 
@@ -595,7 +643,7 @@ namespace ImageCompressor
 
         private void button2_Click(object sender, EventArgs e)
         {
-            textBox1.Text = "";
+            textBoxConvMessage.Text = "";
         }
 
         private void button4_Click(object sender, EventArgs e)
@@ -778,7 +826,7 @@ namespace ImageCompressor
             catch (Exception ex)
             {
                 MessageBox.Show($"Update Check Failed: {ex.Message}", "Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                
+
             }
             EnableControls(true);
         }
@@ -832,7 +880,41 @@ namespace ImageCompressor
             }
         }
 
+        private void buttonCopyMsg_Click(object sender, EventArgs e)
+        {
+            if (textBoxConvMessage.Text.Length > 0)
+                Clipboard.SetText(textBoxConvMessage.Text);
+        }
 
+        private void buttonSaveMsg_Click(object sender, EventArgs e)
+        {
+            if (textBoxConvMessage.Text.Length == 0)
+                return;
+
+            var dlg = new SaveFileDialog();
+            dlg.DefaultExt = "txt";
+            dlg.AddExtension = true;
+            dlg.Filter = "Text File (*.txt)|*.txt";
+            dlg.FileName = $"Log{DateTime.Now:yyyyMMddHHmmss}.txt";
+
+            if (dlg.ShowDialog() == DialogResult.OK)
+            {
+                try
+                {
+                    System.IO.File.WriteAllText(dlg.FileName, textBoxConvMessage.Text, Encoding.UTF8);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Something wrong with saving Log File \"{dlg.FileName}\"!\r\nMessage : {ex.Message}");
+                }
+            }
+        }
+
+        private void buttonExText_Click(object sender, EventArgs e)
+        {
+            System.IO.File.WriteAllText("e:/wehaha/shit.txt", string.Empty);
+            //throw new Exception("Shit");
+        }
     }
 
 
