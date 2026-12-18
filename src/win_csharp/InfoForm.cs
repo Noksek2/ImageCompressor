@@ -24,8 +24,14 @@ namespace ImageCompressor
                 + "Unfortunately, I do not accept requests for functional improvement, \r\n"
                 + "but I will consider it when there are more users.\r\n";
             label1.Text += "I admire all developers who purely code in this day and age. \r\nThanks a lot.";
-            textBox1.Text = "https://github.com/Noksek2/ImageCompressor";
         }
 
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+            Clipboard.SetText("https://github.com/Noksek2/ImageCompressor");
+
+            // 사용자에게 복사 완료 알림 (선택 사항)
+            labelShow.Text = "Github Link Copied!";
+        }
     }
 }

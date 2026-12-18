@@ -34,7 +34,7 @@ namespace ImageCompressor
             label2 = new System.Windows.Forms.Label();
             pictureBox1 = new System.Windows.Forms.PictureBox();
             label3 = new System.Windows.Forms.Label();
-            textBox1 = new System.Windows.Forms.TextBox();
+            labelShow = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -53,7 +53,7 @@ namespace ImageCompressor
             // 
             label2.AutoSize = true;
             label2.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
-            label2.Location = new System.Drawing.Point(19, 433);
+            label2.Location = new System.Drawing.Point(19, 493);
             label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label2.Name = "label2";
             label2.Size = new System.Drawing.Size(270, 22);
@@ -64,12 +64,13 @@ namespace ImageCompressor
             // 
             pictureBox1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             pictureBox1.Image = (System.Drawing.Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new System.Drawing.Point(601, 415);
+            pictureBox1.Location = new System.Drawing.Point(601, 389);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new System.Drawing.Size(100, 100);
             pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             pictureBox1.TabIndex = 2;
             pictureBox1.TabStop = false;
+            pictureBox1.Click += pictureBox1_Click;
             // 
             // label3
             // 
@@ -78,19 +79,19 @@ namespace ImageCompressor
             label3.Location = new System.Drawing.Point(19, 22);
             label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label3.Name = "label3";
-            label3.Size = new System.Drawing.Size(560, 31);
+            label3.Size = new System.Drawing.Size(490, 31);
             label3.TabIndex = 3;
-            label3.Text = "ImageCompress v0.2.4-beta update 261216";
+            label3.Text = "ImageCompress v0.2.4 update 261219";
             // 
-            // textBox1
+            // labelShow
             // 
-            textBox1.BackColor = System.Drawing.SystemColors.ControlLightLight;
-            textBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            textBox1.Location = new System.Drawing.Point(19, 458);
-            textBox1.Name = "textBox1";
-            textBox1.ReadOnly = true;
-            textBox1.Size = new System.Drawing.Size(458, 31);
-            textBox1.TabIndex = 4;
+            labelShow.Font = new System.Drawing.Font("Consolas", 9F);
+            labelShow.Location = new System.Drawing.Point(360, 493);
+            labelShow.Name = "labelShow";
+            labelShow.Size = new System.Drawing.Size(341, 25);
+            labelShow.TabIndex = 5;
+            labelShow.Text = "Click devpolar to copy link";
+            labelShow.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // InfoForm
             // 
@@ -98,7 +99,7 @@ namespace ImageCompressor
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.Snow;
             ClientSize = new System.Drawing.Size(713, 527);
-            Controls.Add(textBox1);
+            Controls.Add(labelShow);
             Controls.Add(label3);
             Controls.Add(pictureBox1);
             Controls.Add(label2);
@@ -123,6 +124,6 @@ namespace ImageCompressor
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.TextBox textBox1;
+        private System.Windows.Forms.Label labelShow;
     }
 }
