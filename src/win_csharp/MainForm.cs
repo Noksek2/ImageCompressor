@@ -14,6 +14,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
 using System.Security.Policy;
 using System.Text;
 using System.Text.Json;
@@ -31,11 +32,11 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace ImageCompressor
 {
-    
+
 
     public partial class ImageCompressor : Form
     {
-        
+
         //formatStringList
         static readonly string[] formatStrings = { ".png", ".jpeg", ".bmp", ".webp", ".webp", ".jpg" };
 
@@ -49,7 +50,7 @@ namespace ImageCompressor
             InitializeComponent();
             InitControlls();
             //add controls to unable/show
-            
+            InitActControlls();
             InitToolTip();
         }
         void InitControlls()
@@ -62,6 +63,7 @@ namespace ImageCompressor
             radioSize.Checked = false;
             numericHeight.Enabled = numericWidth.Enabled = false;
 
+
         }
         void InitActControlls()
         {
@@ -71,8 +73,11 @@ namespace ImageCompressor
                 groupBoxPathOption,
                 groupBoxMessageOption,
                 groupBoxImageSize,
+                groupBoxStretchOption,
                 buttonClearMessage,
                 buttonProgramInfo,
+                buttonCheckUpdate,
+                buttonConvert
             ];
         }
         void InitToolTip()
@@ -128,14 +133,13 @@ namespace ImageCompressor
              + "only error: Show error messages only\r\n"
              + "none: Disable messages\r\n");
 
-            //actControls.Add(textBox_outputfolder);
         }
 
 
         void GetFilenameAndPath(out string orgpath, out string newpath, out string filename, string file)
         {
 
-            int pidx = file.LastIndexOf('\\') + 1 ;
+            int pidx = file.LastIndexOf('\\') + 1;
 
             //Same as
             //for (int i = file.Length - 1; i >= 0; i--)
@@ -143,7 +147,7 @@ namespace ImageCompressor
             //    if (file[i] == '\\') { pidx = i + 1; break; }
             //}
 
-            
+
             orgpath = file.Substring(0, pidx);
             if (buttonSaveMode.Text == "Auto")
                 newpath = orgpath;
@@ -415,7 +419,11 @@ namespace ImageCompressor
             //2. Auto Mode -> Path text != null
             //3. output textBox should be [a-zA-Z0-9]+
 
-            if (!buttonConvert.Enabled) return false;
+            if (!buttonConvert.Enabled)
+            {
+                textBox1.Text = "You should check Image Format options one more time.\r\n";
+                return false;
+            }
 
             if (buttonSaveMode.Text != "Auto")
             {
@@ -447,6 +455,7 @@ namespace ImageCompressor
                 "|bmp files(*.bmp)|*.bmp" +
                 "|webp files(*.webp)|*.webp" +
                 "|ico files(*.ico)|*.ico";
+
             if (dlg.ShowDialog() != DialogResult.OK)
                 return false;
 
@@ -477,17 +486,38 @@ namespace ImageCompressor
             else e();
 
         }
+        void ProcessProgressBar(int data)
+        {
+            Action e = () =>
+            {
+                progressBarConv.Value = data;
+            };
+            if (progressBarConv.InvokeRequired)
+                progressBarConv.Invoke(new MethodInvoker(e));
+            else e();
+
+        }
         void ConvertImages(string[] fileNames, bool isDrop = false) //변환할 파일들, Drop 여부
         {
             EnableControls(false); // Unable Controls
+            ProcessProgressBar(0);
+            int total = fileNames.Length;
+            if (total == 0)
+            {
+                AppendTextMsg("No Files :(\r\n");
+                return;
+            }
+
             string orgpath, newpath, newfile, ext; //origin file path, new path, ext
             int suc = 0, fai = 0; //success count, failed count
 
             if (buttonSaveMode.Text != "Auto")
                 AppendTextMsg("Located in \"" + textBoxPath.Text + "\"\r\n");
 
+
             foreach (var file_ in fileNames)
             {
+                ProcessProgressBar((int)((float)(suc + fai) / (float)total * 100.0f));
                 string file = file_.ToLower();
                 GetNewFileName(file, out orgpath, out newpath, out newfile, out ext);
                 if (isDrop)
@@ -533,10 +563,10 @@ namespace ImageCompressor
                         AppendTextMsg("!! Failed to save \"" + newfile + "\"!!\r\n" + "Msg : " + ex.Message + "\r\n");
                     fai += 1;
                 }
-
             }
+            ProcessProgressBar(100);
             AppendTextMsg("=======Success:" + suc + ", Failed:" + fai + "=======\r\n\r\n");
-            EnableControls(true); //컨트롤 활성화 (변환 이전으로 되돌림)
+            EnableControls(true); // Unable Controls
         }
 
         void EnableControls(bool flag = true) //컨트롤 활성화 여부 (flag)
@@ -623,6 +653,7 @@ namespace ImageCompressor
                         }
                     }
                 );
+
         }
         private void button1_Click(object sender, EventArgs e)
         {
@@ -735,72 +766,74 @@ namespace ImageCompressor
         //new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "YOUR_GITHUB_TOKEN");
         private void buttonCheckUpdate_Click(object sender, EventArgs e)
         {
+            StartUpdateCheck();
+        }
+        public async void StartUpdateCheck()
+        {
             EnableControls(false);
-            buttonCheckUpdate.Enabled = false;
             try
             {
-                UpdateChecker.CheckLatestTagFromRepo("Noksek2", "ImageCompressor", "0.2.4");
+                await UpdateChecker.CheckLatestTagFromRepo("Noksek2", "ImageCompressor", "0.2.4");
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Update Check Failed: {ex.Message}", "Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                
             }
             EnableControls(true);
-            buttonCheckUpdate.Enabled = true;
         }
-    }
-    public class UpdateChecker
-    {
-
-        private static readonly HttpClient client = new HttpClient();
-
-        public static async Task<string> GetLatestTagFromRepo(string owner, string repo)
+        public class UpdateChecker
         {
-            // GitHub API should use User-Agent header, or 403 Forbidden returned. : (
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("MyCSharpApp-UpdateChecker");
 
-            string url = $"https://github.com/{owner}/{repo}/releases/latest";
-            //read header;
-            using HttpResponseMessage response
-                = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
-            response.EnsureSuccessStatusCode();
+            private static readonly HttpClient client = new HttpClient();
 
-            Uri? resultUri = response.RequestMessage?.RequestUri;
-            if (resultUri != null)
+            public static async Task<string> GetLatestTagFromRepo(string owner, string repo)
             {
-                string path = resultUri.AbsolutePath;
-                string resTag = path.Substring(path.LastIndexOf('/') + 1);
-                return resTag;
+                // GitHub API should use User-Agent header, or 403 Forbidden returned. : (
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("MyCSharpApp-UpdateChecker");
+
+                string url = $"https://github.com/{owner}/{repo}/releases/latest";
+                //read header;
+                using HttpResponseMessage response
+                    = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                response.EnsureSuccessStatusCode();
+
+                Uri? resultUri = response.RequestMessage?.RequestUri;
+                if (resultUri != null)
+                {
+                    string path = resultUri.AbsolutePath;
+                    string resTag = path.Substring(path.LastIndexOf('/') + 1);
+                    return resTag;
+                }
+                return string.Empty;
             }
-            return string.Empty;
+            public static async Task CheckLatestTagFromRepo(string owner, string repo, string tag)
+            {
+                var latestTagText = await UpdateChecker.GetLatestTagFromRepo(owner, repo);
+
+                Version latestVersion = new Version(latestTagText.TrimStart('v', 'V'));
+                Version currentVersion = new Version(tag);
+
+                //CheckForUpdateAsync
+                if (latestVersion > currentVersion)
+                {
+                    MessageBox.Show($"New Update Available! {currentVersion} -> {latestVersion}");
+                    //Console.WriteLine($"Download Page: {releaseUrl}");
+                }
+                else if (latestVersion < currentVersion)
+                {
+                    Console.WriteLine($"New Update Available! ({currentVersion} -> {latestVersion})");
+                    MessageBox.Show($"Test mode, Repo Not Updated Yet curr:v({tag}), late:v({latestVersion})");
+                }
+                else
+                {
+                    MessageBox.Show($"It's Already updated. v{tag}");
+                }
+            }
         }
-        public static async void CheckLatestTagFromRepo(string owner, string repo, string tag)
-        {
-            var latestTagText = await UpdateChecker.GetLatestTagFromRepo(owner, repo);
 
-            Version latestVersion = new Version(latestTagText.TrimStart('v', 'V'));
-            Version currentVersion = new Version(tag);
 
-            //CheckForUpdateAsync
-            if (latestVersion > currentVersion)
-            {
-                MessageBox.Show($"New Update Available! {currentVersion} -> {latestVersion}");
-                //Console.WriteLine($"Download Page: {releaseUrl}");
-            }
-            else if (latestVersion < currentVersion)
-            {
-                Console.WriteLine($"New Update Available! ({currentVersion} -> {latestVersion})");
-                MessageBox.Show($"Test mode, Repo Not Updated Yet curr:v({tag}), late:v({latestVersion})");
-            }
-            else
-            {
-                MessageBox.Show($"It's Already updated. v{tag}");
-            }
-        }
     }
 
 
 }
-
-
-

@@ -77,6 +77,7 @@ namespace ImageCompressor
             labelBGColor = new System.Windows.Forms.Label();
             colorDialog1 = new System.Windows.Forms.ColorDialog();
             buttonCheckUpdate = new System.Windows.Forms.Button();
+            progressBarConv = new System.Windows.Forms.ProgressBar();
             ((System.ComponentModel.ISupportInitialize)numericScroll).BeginInit();
             groupBoxImageOption.SuspendLayout();
             groupBoxPathOption.SuspendLayout();
@@ -221,10 +222,10 @@ namespace ImageCompressor
             // buttonClearMessage
             // 
             buttonClearMessage.BackColor = System.Drawing.SystemColors.Control;
-            buttonClearMessage.Location = new System.Drawing.Point(614, 890);
+            buttonClearMessage.Location = new System.Drawing.Point(615, 892);
             buttonClearMessage.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             buttonClearMessage.Name = "buttonClearMessage";
-            buttonClearMessage.Size = new System.Drawing.Size(153, 38);
+            buttonClearMessage.Size = new System.Drawing.Size(153, 36);
             buttonClearMessage.TabIndex = 10;
             buttonClearMessage.Text = "Clear message";
             buttonClearMessage.UseVisualStyleBackColor = false;
@@ -235,10 +236,10 @@ namespace ImageCompressor
             buttonProgramInfo.BackColor = System.Drawing.Color.White;
             buttonProgramInfo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             buttonProgramInfo.ForeColor = System.Drawing.SystemColors.ControlText;
-            buttonProgramInfo.Location = new System.Drawing.Point(11, 890);
+            buttonProgramInfo.Location = new System.Drawing.Point(11, 892);
             buttonProgramInfo.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             buttonProgramInfo.Name = "buttonProgramInfo";
-            buttonProgramInfo.Size = new System.Drawing.Size(146, 38);
+            buttonProgramInfo.Size = new System.Drawing.Size(145, 36);
             buttonProgramInfo.TabIndex = 11;
             buttonProgramInfo.Text = "Program Info";
             buttonProgramInfo.UseVisualStyleBackColor = false;
@@ -507,7 +508,7 @@ namespace ImageCompressor
             // label9
             // 
             label9.AutoSize = true;
-            label9.Location = new System.Drawing.Point(151, 40);
+            label9.Location = new System.Drawing.Point(151, 37);
             label9.Name = "label9";
             label9.Size = new System.Drawing.Size(29, 25);
             label9.TabIndex = 29;
@@ -583,7 +584,7 @@ namespace ImageCompressor
             comboStretch.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboStretch.FormattingEnabled = true;
             comboStretch.Items.AddRange(new object[] { "None", "StretchToFit" });
-            comboStretch.Location = new System.Drawing.Point(86, 35);
+            comboStretch.Location = new System.Drawing.Point(86, 39);
             comboStretch.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             comboStretch.Name = "comboStretch";
             comboStretch.Size = new System.Drawing.Size(171, 33);
@@ -617,10 +618,10 @@ namespace ImageCompressor
             // 
             // buttonBg
             // 
-            buttonBg.Location = new System.Drawing.Point(359, 28);
+            buttonBg.Location = new System.Drawing.Point(359, 35);
             buttonBg.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             buttonBg.Name = "buttonBg";
-            buttonBg.Size = new System.Drawing.Size(70, 48);
+            buttonBg.Size = new System.Drawing.Size(70, 40);
             buttonBg.TabIndex = 29;
             buttonBg.UseVisualStyleBackColor = true;
             buttonBg.Click += button4_Click_1;
@@ -640,14 +641,21 @@ namespace ImageCompressor
             buttonCheckUpdate.BackColor = System.Drawing.Color.DarkSeaGreen;
             buttonCheckUpdate.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             buttonCheckUpdate.ForeColor = System.Drawing.SystemColors.ControlText;
-            buttonCheckUpdate.Location = new System.Drawing.Point(166, 890);
+            buttonCheckUpdate.Location = new System.Drawing.Point(166, 892);
             buttonCheckUpdate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             buttonCheckUpdate.Name = "buttonCheckUpdate";
-            buttonCheckUpdate.Size = new System.Drawing.Size(150, 38);
+            buttonCheckUpdate.Size = new System.Drawing.Size(150, 36);
             buttonCheckUpdate.TabIndex = 29;
             buttonCheckUpdate.Text = "Check Update";
             buttonCheckUpdate.UseVisualStyleBackColor = false;
             buttonCheckUpdate.Click += buttonCheckUpdate_Click;
+            // 
+            // progressBarConv
+            // 
+            progressBarConv.Location = new System.Drawing.Point(323, 894);
+            progressBarConv.Name = "progressBarConv";
+            progressBarConv.Size = new System.Drawing.Size(284, 32);
+            progressBarConv.TabIndex = 30;
             // 
             // ImageCompressor
             // 
@@ -656,6 +664,7 @@ namespace ImageCompressor
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             ClientSize = new System.Drawing.Size(789, 943);
+            Controls.Add(progressBarConv);
             Controls.Add(buttonCheckUpdate);
             Controls.Add(groupBoxStretchOption);
             Controls.Add(groupBoxImageSize);
@@ -669,7 +678,7 @@ namespace ImageCompressor
             Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             MaximizeBox = false;
             Name = "ImageCompressor";
-            Text = "ImageCompressor 0.2.4-beta (update 261216, by Noksek2)";
+            Text = "ImageCompressor 0.2.4 (update 261218, by Noksek2)";
             Load += ImageConvert_Load;
             DragDrop += ImageConvert_DragDrop;
             DragEnter += ImageConvert_DragEnter;
@@ -743,6 +752,7 @@ namespace ImageCompressor
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.Button buttonCheckUpdate;
+        private System.Windows.Forms.ProgressBar progressBarConv;
     }
 }
 
