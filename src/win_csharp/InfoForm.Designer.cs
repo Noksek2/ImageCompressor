@@ -57,9 +57,9 @@ namespace ImageCompressor
             label2.Location = new System.Drawing.Point(19, 493);
             label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label2.Name = "label2";
-            label2.Size = new System.Drawing.Size(270, 22);
+            label2.Size = new System.Drawing.Size(280, 22);
             label2.TabIndex = 1;
-            label2.Text = "Amateur programmer Noksek2";
+            label2.Text = "Amateur programmer Devpolar";
             // 
             // pictureBox1
             // 
