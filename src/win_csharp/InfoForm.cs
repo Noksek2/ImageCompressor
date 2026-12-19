@@ -33,5 +33,15 @@ namespace ImageCompressor
             // 사용자에게 복사 완료 알림 (선택 사항)
             labelShow.Text = "Github Link Copied!";
         }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            this.Hide();
+            using(var errBox = new ErrorBox("UNFUNNY BGM PLAYAER TEST!!", "I dont know"))
+            {
+                errBox.ShowDialog();
+            }
+            this.Show();   
+        }
     }
 }

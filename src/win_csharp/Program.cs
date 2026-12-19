@@ -129,16 +129,19 @@ namespace ImageCompressor
         {
             // 여기에 로그 파일 기록이나 사용자 알림 메시지 박스 등을 구현합니다.
             Clipboard.SetText(ex.ToString());
-            DialogResult res =new ErrorBox(ex.Message).ShowDialog();
+            DialogResult res;
+            using (var errBox = new ErrorBox(ex.Message))
+            {
+                res = errBox.ShowDialog();
+            }
 
-            
             if (res == DialogResult.OK)
             {
-
+                Application.Exit();
             }
             else
             {
-
+                
             }
         }
     }

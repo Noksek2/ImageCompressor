@@ -35,6 +35,7 @@ namespace ImageCompressor
             pictureBox1 = new System.Windows.Forms.PictureBox();
             label3 = new System.Windows.Forms.Label();
             labelShow = new System.Windows.Forms.Label();
+            button1 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -93,12 +94,23 @@ namespace ImageCompressor
             labelShow.Text = "Click devpolar to copy link";
             labelShow.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
+            // button1
+            // 
+            button1.Location = new System.Drawing.Point(12, 456);
+            button1.Name = "button1";
+            button1.Size = new System.Drawing.Size(112, 34);
+            button1.TabIndex = 6;
+            button1.Text = "FunnyTest";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
+            // 
             // InfoForm
             // 
             AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.Snow;
             ClientSize = new System.Drawing.Size(713, 527);
+            Controls.Add(button1);
             Controls.Add(labelShow);
             Controls.Add(label3);
             Controls.Add(pictureBox1);
@@ -125,5 +137,6 @@ namespace ImageCompressor
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label labelShow;
+        private System.Windows.Forms.Button button1;
     }
 }
