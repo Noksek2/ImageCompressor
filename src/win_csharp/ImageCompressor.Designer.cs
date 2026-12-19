@@ -443,12 +443,12 @@ namespace ImageCompressor
             // buttonSaveMsg
             // 
             buttonSaveMsg.BackColor = System.Drawing.SystemColors.Control;
-            buttonSaveMsg.Location = new System.Drawing.Point(442, 39);
+            buttonSaveMsg.Location = new System.Drawing.Point(433, 39);
             buttonSaveMsg.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             buttonSaveMsg.Name = "buttonSaveMsg";
-            buttonSaveMsg.Size = new System.Drawing.Size(98, 36);
+            buttonSaveMsg.Size = new System.Drawing.Size(107, 36);
             buttonSaveMsg.TabIndex = 32;
-            buttonSaveMsg.Text = "Save";
+            buttonSaveMsg.Text = "Save log";
             buttonSaveMsg.UseVisualStyleBackColor = false;
             buttonSaveMsg.Click += buttonSaveMsg_Click;
             // 

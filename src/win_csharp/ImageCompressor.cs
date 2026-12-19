@@ -637,8 +637,10 @@ namespace ImageCompressor
 
         private void button3_Click(object sender, EventArgs e)
         {
+            this.Hide();
             var newform = new InfoForm();
             newform.ShowDialog();
+            this.Show();
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -678,12 +680,6 @@ namespace ImageCompressor
             }
         }
 
-        private void ImageConvert_DragEnter(object sender, DragEventArgs e)
-        {
-            e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) ?
-                DragDropEffects.All : DragDropEffects.None;
-        }
-
         private void ConvertImagesAsync(string[] files, bool isDrop = true)
         {
             Task.Run(
@@ -711,6 +707,12 @@ namespace ImageCompressor
                 if (!OpenImagesFromDialog(out fileNames)) return;
                 ConvertImagesAsync(fileNames);
             }
+        }
+       
+        private void ImageConvert_DragEnter(object sender, DragEventArgs e)
+        {
+            e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) ?
+                DragDropEffects.All : DragDropEffects.None;
         }
         private void ImageConvert_DragDrop(object sender, DragEventArgs e)
         {
