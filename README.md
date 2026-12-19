@@ -2,7 +2,7 @@
 
 # ImageCompressor 0.2.4
 
-<img width="500" height="550" alt="image" src="./thumb.jpg" />
+<img width="510" alt="image" src="./thumb.jpg" />
 
 ## README ❗
 - KOREAN : [ImageCompressor (by noksek2) 한국어판 문서](./README_KR.md)
@@ -67,10 +67,15 @@
 **v0.2.2**
 - Rotation Bug. Fixed in v0.2.3.
 
+**v0.2.3**
+- JPG conversion bug: Files are saved in WebP format instead of JPG.
+- Rotation & Stretch bugs: Issues with image rotation and stretching.
+	- Partially fixed in v0.2.5; remaining fixes are still in progress.
+
 ## Latest patch only
 Only the latest patch per minor version is supported.
 
-Therefore, no release support under v0.2.2.
+Therefore, no release support under v0.2.4.
 
 ## Cross-platform support planned. (planned for v0.3.0)
 - Linux (Debian/Ubuntu) 🐧 : C GTK3.0
