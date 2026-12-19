@@ -1,6 +1,6 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-# ImageCompressor 0.2.3
+# ImageCompressor 0.2.4
 
 <img width="500" height="550" alt="image" src="./thumb.jpg" />
 
@@ -22,7 +22,6 @@
 3. **Select Files**: When the file dialog opens, select one or more image files you want to convert.
 4. **Check Results**: The conversion starts automatically right after selection. You can check the progress and results in the message log at the bottom. 
 
-For more details, check the wiki separately.
 
 ## Feature Guide
 
@@ -30,6 +29,12 @@ For more details, check the wiki separately.
 - **Format**: Select the target image format (JPG, PNG, etc.).
 - **Quality**: Adjust the compression quality.  (Higher number = better quality.  85~90 recommended. 95 or higher is disabled)
 - **Rotation & Flip**: Rotate the image in 90-degree increments or flip it horizontally/vertically. 
+
+## Stretch Option
+- **Stretch** : Set Stretch Mode
+	- `None`: Nothing diffrent
+	- `StretchToFit`: Stretch the image to fit the size
+- *BGColor*: Fill Some Area of images with BGColor.
 
 ### Image Size 🌄
 - **Ratio**: Resize based on the percentage of the original image size. (Default: 100%)
@@ -42,7 +47,12 @@ For more details, check the wiki separately.
 
 ### Other
 - **Message option**: Choose what kind of messages to display in the log (Show all, Only errors, None).
-- **Clear message**: Clears all messages from the log.
+- **Save log**: Save log/messages to file ({DateTime.Now}.txt)
+- **Copy**: Copy logs in Clipboard.
+- **Clear**: Clears all messages from the log.
+
+- **Program Info**: Look Program Info
+- **Check Update**: Check Recent Version From Github Repo, But Not download.
 
 ## Usage Notes ⚠️
 - By default, Quality cannot be set higher than 98.
@@ -62,9 +72,18 @@ Only the latest patch per minor version is supported.
 
 Therefore, no release support under v0.2.2.
 
-## Cross-platform support - not yet. (planned for 3.0)
+## Cross-platform support planned. (planned for v0.3.0)
 - Linux (Debian/Ubuntu) 🐧 : C GTK3.0
+- Maybe C++ WinAPI Version Test.
 
+## Performance
+It's Slow. but i dont care.
+
+## why Supporting UpdateChecker?
+
+`?? : It clearly means they're trying to steal information!!`
+
+NO.
 
 ## Third-party Libraries (`./CREDITS`)
 This software uses the following open-source libraries:
