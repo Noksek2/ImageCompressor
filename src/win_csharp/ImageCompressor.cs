@@ -105,6 +105,11 @@ namespace ImageCompressor
 
         string defaultPathOptText = "0,,1,res,0,,0,0";
         bool isRotateFlipFirst = false;
+        ImageList thumbImages = new ImageList
+        {
+            ImageSize = new Size(32, 32),
+            ColorDepth = ColorDepth.Depth32Bit
+        };
         public ImageCompressor()
         {
             InitializeComponent();
@@ -114,6 +119,7 @@ namespace ImageCompressor
             InitToolTip();
             InitClock();
             StartDefaultOption();
+            listViewImages.SmallImageList = thumbImages;
         }
         private void UpdateMemoryLabel()
         {
@@ -378,7 +384,6 @@ namespace ImageCompressor
                         g.DrawImage(img, 0, 0, width, height); // 리사이징하여 그리기
                     }*/
                     // --- 수정 끝 ---
-
                 }
             }
 
@@ -1208,33 +1213,57 @@ namespace ImageCompressor
         }
         bool AppendImageInListView(string path)
         {
-            var bmp = new Bitmap(path);
-            if (bmp == null)
-            {
-                return false;
-            }
             string ext = path.Substring(path.LastIndexOf('.') + 1);
 
             if (!CheckImgFormat("." + ext))
             {
                 return false;
             }
+            Bitmap bmp;
+            try
+            {
+                bmp = new Bitmap(path);
+
+               
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+
+            bitmapTable.Add(bitmapIDCount, bmp);
+
+            using (Bitmap thumb = new Bitmap(32, 32))
+            {
+
+
+                using (var g = Graphics.FromImage(thumb))
+                {
+                    g.DrawImage(bmp, 0, 0, 32, 32);
+                }
+
+                thumbImages.Images.Add("img" + bitmapIDCount, thumb);
+
+            }
 
             IMCImageFormatType imgType = formatDict[ext];
             listViewImages.Items.Add(
                 new ListViewItem(
                     new string[] {
-                        "-",
+                        $"-",
                         path,
                         $"{bitmapIDCount},{bmp.Width},{bmp.Height},{(int)imgType}",
                         defaultConvOptText,
                         defaultPathOptText,
-                    }
+                    },
+                    $"img{bitmapIDCount}"
                 )
             );
 
-            bitmapTable.Add(bitmapIDCount, bmp);
+            
             bitmapIDCount += 1;
+
+
             return true;
         }
 
