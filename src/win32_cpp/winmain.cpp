@@ -28,8 +28,11 @@ struct WinControlData{
 		SUBCLASSPROC mSubProc;
 	};
 };
-class IWinControl : public WinControlData {
+class IWinControl {
+protected:
+	WinControlData ctrl;
 public:
+	WinControlData GetControl() const { return ctrl; }
 	virtual void OwnerDraw(LPDRAWITEMSTRUCT pDIS, ID2D1SolidColorBrush* mBrush) = 0;
 };
 class WinButtonControl : public IWinControl{
@@ -45,12 +48,12 @@ public:
 	
 	UINT32 CreateButton(HWND hwnd, const TCHAR* txt, int x,int y, int W, int H, SUBCLASSPROC subProc) {
 		if (gControlID == MAXINT32) __debugbreak();
-		CID = gControlID;
-		hControl = CreateWindow(L"BUTTON", txt,
+		ctrl.CID = gControlID;
+		ctrl.hControl = CreateWindow(L"BUTTON", txt,
 							   WS_VISIBLE | WS_CHILD | BS_OWNERDRAW,
-							   x, y, W, H, hwnd, (HMENU)(CID), NULL, NULL);
+							   x, y, W, H, hwnd, (HMENU)(ctrl.CID), NULL, NULL);
 		mText = txt;
-		SetWindowSubclass(hControl, subProc, CID, 0);
+		SetWindowSubclass(ctrl.hControl, subProc, ctrl.CID, 0);
 
 		mPressColor = 0U;
 		mHoverColor = 0U;
@@ -165,12 +168,12 @@ public:
 		case BTN_1:
 			MessageBox(m_hwnd, L"Changed", mControls[0].mText, MB_OK);
 			mControls[0].mText = L"Chit";
-			InvalidateRect(mControls[0].hControl, NULL, FALSE);
+			InvalidateRect(mControls[0].GetControl().hControl, NULL, FALSE);
 			break;
 		case BTN_2:
 			MessageBox(m_hwnd, L"Changed 2", mControls[1].mText, MB_OK);
 			mControls[1].mText = L"Chit2";
-			InvalidateRect(mControls[1].hControl, NULL, FALSE);
+			InvalidateRect(mControls[1].GetControl().hControl, NULL, FALSE);
 			break;
 		}
 	}
@@ -179,7 +182,7 @@ public:
 		UINT CID = pDIS->CtlID;
 		D2D* d2d = m_d2d;
 		for (int i = 0; i < mControls_cnt; i++) {
-			if (mControls[i].CID == CID)
+			if (mControls[i].GetControl().CID == CID)
 				mControls[i].OwnerDraw(pDIS, mBrush.Get());
 		}
 		if (CID == BTN_1 || CID == BTN_2) { // 버튼 ID 확인
