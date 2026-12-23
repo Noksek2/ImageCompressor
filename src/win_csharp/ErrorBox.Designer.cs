@@ -134,7 +134,7 @@
             button3.Name = "button3";
             button3.Size = new System.Drawing.Size(141, 47);
             button3.TabIndex = 8;
-            button3.Text = "just play bgm";
+            button3.Text = "just open bgm";
             button3.UseVisualStyleBackColor = false;
             button3.Click += button3_Click;
             // 

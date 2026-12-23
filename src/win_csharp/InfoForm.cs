@@ -28,7 +28,7 @@ namespace ImageCompressor
 
         private void pictureBox1_Click(object sender, EventArgs e)
         {
-            Clipboard.SetText("https://github.com/Noksek2/ImageCompressor/issues/5");
+            Clipboard.SetText("https://github.com/Noksek2/ImageCompressor/issues/6");
 
             // 사용자에게 복사 완료 알림 (선택 사항)
             labelShow.Text = "Github Link Copied!";
@@ -37,7 +37,7 @@ namespace ImageCompressor
         private void button1_Click(object sender, EventArgs e)
         {
             this.Hide();
-            using(var errBox = new ErrorBox("UNFUNNY BGM PLAYAER TEST!!", "I dont know"))
+            using(var errBox = new ErrorBox("NOOkk BGM PLAYAER TEST!!", "I dont know"))
             {
                 errBox.ShowDialog();
             }

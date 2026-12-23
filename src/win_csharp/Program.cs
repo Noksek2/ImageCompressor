@@ -1,7 +1,9 @@
 ﻿using ImageCompressor;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -84,6 +86,10 @@ namespace ImageCompressor
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
            
+
+#if DEBUG
+            Application.Run(new FormManager(new ImageCompressor()));
+#else
             // 1. UI 스레드에서 발생하는 처리되지 않은 예외 처리
             Application.ThreadException += Application_ThreadException;
             // 기본 WinForms 예외 대화상자를 띄우지 않고 위 이벤트로 넘기도록 강제 설정
@@ -94,7 +100,6 @@ namespace ImageCompressor
             
             // 3. (선택) await 하지 않은 Task 내부에서 예외 발생 후 GC가 수거할 때 처리
             TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
-            
             try
             {
                 Application.Run(new FormManager(new ImageCompressor()));
@@ -104,8 +109,9 @@ namespace ImageCompressor
                 // Application.Run 진입 전(초기화 단계)에서 발생한 예외 처리
                 HandleException(ex);
             }
+#endif
         }
-        
+
         private static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
         {
             HandleException(e.Exception);
@@ -145,6 +151,50 @@ namespace ImageCompressor
             }
         }
     }
+
+    static class GCManager {
+
+        // using System.Diagnostics;
+        const long GrowthLimit = 10L * 1024 * 1024;   // 50MB, 실측 후 조정
+        static readonly Stopwatch _sinceGc = Stopwatch.StartNew();
+        static long _baseline = GC.GetTotalMemory(false);
+        static int _lastGen2 = GC.CollectionCount(2);
+
+        public static void CheckMemory()   // 타이머 Tick에서 호출
+        {
+            //check current memory usage 
+            long now = GC.GetTotalMemory(false);
+            //c
+            int gen2 = GC.CollectionCount(2);
+
+            if (gen2 != _lastGen2)            // 그사이 전체 GC가 이미 돌았으면 기준 갱신
+            {
+                _lastGen2 = gen2;
+                _baseline = now;
+                _sinceGc.Restart();
+                return;
+            }
+
+            if (_sinceGc.Elapsed.TotalSeconds < 30 || now - _baseline < GrowthLimit)
+                return;
+
+            GC.Collect();
+
+            _baseline = GC.GetTotalMemory(false);
+            _lastGen2 = GC.CollectionCount(2);
+            _sinceGc.Restart();
+            Debug.WriteLine($"GC: {now / 1048576.0:F1} -> {_baseline / 1048576.0:F1} MB");
+        }
+
+    }
+    static unsafe class C
+    {
+        [DllImport("msvcrt.dll", CharSet = CharSet.Unicode,
+                   CallingConvention = CallingConvention.Cdecl)]
+        public static extern int _snwprintf(char* buffer, IntPtr count,
+                                            string format, __arglist);
+    }
+
 }
 
 

@@ -4,10 +4,10 @@
     <Compile Update="ErrorBox.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="InfoForm.cs">
+    <Compile Update="ImageCompressor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="ImageCompressor.cs">
+    <Compile Update="InfoForm.cs">
       <SubType>Form</SubType>
     </Compile>
   </ItemGroup>

@@ -19,6 +19,7 @@ namespace ImageCompressor
     {
         bool isDrag = false;
         bool isReplay = false;
+        bool isPlay = false;
         MCIPlayer mci = new MCIPlayer();
         Point dragPoint;
         public ErrorBox(string ex)
@@ -97,6 +98,9 @@ namespace ImageCompressor
             }
             timer1.Start();
             mci.Play(isReplay);
+
+            isPlay = true;
+            ChangeButtonPlayText();
         }
         private void button3_Click(object sender, EventArgs e)
         {
@@ -167,9 +171,32 @@ namespace ImageCompressor
         {
             mci.Pause();
         }
+        void ChangeButtonPlayText()
+        {
+            if (isPlay)
+            {
+                buttonPlay.Text = "❚❚";
+            }
+            else
+            {
+                buttonPlay.Text = "▶";
+            }
+        }
         private void buttonPlay_Click(object sender, EventArgs e)
         {
-            mci.Resume();
+            
+            if (isPlay) 
+            {
+                mci.Pause();
+                isPlay = false;
+                
+            }
+            else
+            {
+                mci.Resume();
+                isPlay = true;
+            }
+            ChangeButtonPlayText();
         }
 
         private void buttonReplay_Click(object sender, EventArgs e)

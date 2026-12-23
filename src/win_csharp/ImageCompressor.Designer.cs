@@ -84,11 +84,12 @@ namespace ImageCompressor
             buttonOptionSwitch = new System.Windows.Forms.Button();
             groupImageOption = new System.Windows.Forms.GroupBox();
             listViewImages = new System.Windows.Forms.ListView();
-            columnRes = new System.Windows.Forms.ColumnHeader();
+            columnID = new System.Windows.Forms.ColumnHeader();
             columnPath = new System.Windows.Forms.ColumnHeader();
             columnImageInfo = new System.Windows.Forms.ColumnHeader();
             columnConvOption = new System.Windows.Forms.ColumnHeader();
             columnPathOption = new System.Windows.Forms.ColumnHeader();
+            columnRes = new System.Windows.Forms.ColumnHeader();
             buttonOptionOpenClose = new System.Windows.Forms.Button();
             buttonDeleteImages = new System.Windows.Forms.Button();
             buttonAddImages = new System.Windows.Forms.Button();
@@ -110,45 +111,41 @@ namespace ImageCompressor
             // 
             // buttonConvert
             // 
-            buttonConvert.Location = new System.Drawing.Point(17, 616);
-            buttonConvert.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonConvert.Location = new System.Drawing.Point(13, 489);
             buttonConvert.Name = "buttonConvert";
-            buttonConvert.Size = new System.Drawing.Size(761, 54);
+            buttonConvert.Size = new System.Drawing.Size(533, 32);
             buttonConvert.TabIndex = 0;
             buttonConvert.Text = "Convert!";
             buttonConvert.UseVisualStyleBackColor = true;
-            buttonConvert.Click += button1_Click;
+            buttonConvert.Click += buttonConvert_Click;
             // 
             // comboImageFormat
             // 
             comboImageFormat.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboImageFormat.FormattingEnabled = true;
-            comboImageFormat.Items.AddRange(new object[] { "to PNG", "to JPG", "to BMP", "to WebP" });
-            comboImageFormat.Location = new System.Drawing.Point(80, 35);
-            comboImageFormat.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            comboImageFormat.Items.AddRange(new object[] { "to PNG", "to JPG", "to BMP", "to WEBP", "to TIFF" });
+            comboImageFormat.Location = new System.Drawing.Point(56, 21);
             comboImageFormat.Name = "comboImageFormat";
-            comboImageFormat.Size = new System.Drawing.Size(128, 33);
+            comboImageFormat.Size = new System.Drawing.Size(91, 23);
             comboImageFormat.TabIndex = 2;
             comboImageFormat.SelectedIndexChanged += comboImageFormat_SelectedIndexChanged;
             // 
             // labelFormat
             // 
             labelFormat.AutoSize = true;
-            labelFormat.Location = new System.Drawing.Point(5, 40);
-            labelFormat.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelFormat.Location = new System.Drawing.Point(4, 24);
             labelFormat.Name = "labelFormat";
-            labelFormat.Size = new System.Drawing.Size(69, 25);
+            labelFormat.Size = new System.Drawing.Size(45, 15);
             labelFormat.TabIndex = 3;
             labelFormat.Text = "Format";
             // 
             // numscrollQuality
             // 
-            numscrollQuality.Location = new System.Drawing.Point(302, 36);
-            numscrollQuality.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            numscrollQuality.Location = new System.Drawing.Point(211, 22);
             numscrollQuality.Maximum = new decimal(new int[] { 98, 0, 0, 0 });
             numscrollQuality.Minimum = new decimal(new int[] { 55, 0, 0, 0 });
             numscrollQuality.Name = "numscrollQuality";
-            numscrollQuality.Size = new System.Drawing.Size(67, 31);
+            numscrollQuality.Size = new System.Drawing.Size(47, 23);
             numscrollQuality.TabIndex = 5;
             numscrollQuality.Value = new decimal(new int[] { 85, 0, 0, 0 });
             numscrollQuality.ValueChanged += numericScroll_ValueChanged;
@@ -156,10 +153,9 @@ namespace ImageCompressor
             // labelQuality
             // 
             labelQuality.AutoSize = true;
-            labelQuality.Location = new System.Drawing.Point(226, 38);
-            labelQuality.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelQuality.Location = new System.Drawing.Point(158, 23);
             labelQuality.Name = "labelQuality";
-            labelQuality.Size = new System.Drawing.Size(68, 25);
+            labelQuality.Size = new System.Drawing.Size(45, 15);
             labelQuality.TabIndex = 6;
             labelQuality.Text = "Quality";
             // 
@@ -169,11 +165,9 @@ namespace ImageCompressor
             groupRotateFlip.Controls.Add(comboFlip);
             groupRotateFlip.Controls.Add(labelFlip);
             groupRotateFlip.Controls.Add(labelRotation);
-            groupRotateFlip.Location = new System.Drawing.Point(425, 28);
-            groupRotateFlip.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            groupRotateFlip.Location = new System.Drawing.Point(298, 17);
             groupRotateFlip.Name = "groupRotateFlip";
-            groupRotateFlip.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            groupRotateFlip.Size = new System.Drawing.Size(330, 115);
+            groupRotateFlip.Size = new System.Drawing.Size(231, 69);
             groupRotateFlip.TabIndex = 8;
             groupRotateFlip.TabStop = false;
             groupRotateFlip.Text = "RotateFlip";
@@ -183,10 +177,9 @@ namespace ImageCompressor
             comboRotation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboRotation.FormattingEnabled = true;
             comboRotation.Items.AddRange(new object[] { "0 deg", "90 deg", "180 deg ", "270(-90) deg" });
-            comboRotation.Location = new System.Drawing.Point(100, 69);
-            comboRotation.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            comboRotation.Location = new System.Drawing.Point(70, 41);
             comboRotation.Name = "comboRotation";
-            comboRotation.Size = new System.Drawing.Size(123, 33);
+            comboRotation.Size = new System.Drawing.Size(87, 23);
             comboRotation.TabIndex = 23;
             comboRotation.SelectedIndexChanged += comboRotation_SelectedIndexChanged;
             // 
@@ -195,29 +188,26 @@ namespace ImageCompressor
             comboFlip.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboFlip.FormattingEnabled = true;
             comboFlip.Items.AddRange(new object[] { "none", "X flip", "Y flip" });
-            comboFlip.Location = new System.Drawing.Point(100, 30);
-            comboFlip.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            comboFlip.Location = new System.Drawing.Point(70, 18);
             comboFlip.Name = "comboFlip";
-            comboFlip.Size = new System.Drawing.Size(105, 33);
+            comboFlip.Size = new System.Drawing.Size(75, 23);
             comboFlip.TabIndex = 24;
             // 
             // labelFlip
             // 
             labelFlip.AutoSize = true;
-            labelFlip.Location = new System.Drawing.Point(12, 35);
-            labelFlip.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelFlip.Location = new System.Drawing.Point(8, 21);
             labelFlip.Name = "labelFlip";
-            labelFlip.Size = new System.Drawing.Size(40, 25);
+            labelFlip.Size = new System.Drawing.Size(26, 15);
             labelFlip.TabIndex = 25;
             labelFlip.Text = "Flip";
             // 
             // labelRotation
             // 
             labelRotation.AutoSize = true;
-            labelRotation.Location = new System.Drawing.Point(12, 71);
-            labelRotation.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelRotation.Location = new System.Drawing.Point(8, 43);
             labelRotation.Name = "labelRotation";
-            labelRotation.Size = new System.Drawing.Size(80, 25);
+            labelRotation.Size = new System.Drawing.Size(52, 15);
             labelRotation.TabIndex = 24;
             labelRotation.Text = "Rotation";
             // 
@@ -227,9 +217,11 @@ namespace ImageCompressor
             groupBox1.Controls.Add(numscrollQuality);
             groupBox1.Controls.Add(comboImageFormat);
             groupBox1.Controls.Add(labelQuality);
-            groupBox1.Location = new System.Drawing.Point(373, 153);
+            groupBox1.Location = new System.Drawing.Point(261, 92);
+            groupBox1.Margin = new System.Windows.Forms.Padding(2);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new System.Drawing.Size(379, 88);
+            groupBox1.Padding = new System.Windows.Forms.Padding(2);
+            groupBox1.Size = new System.Drawing.Size(265, 53);
             groupBox1.TabIndex = 35;
             groupBox1.TabStop = false;
             groupBox1.Text = "Option4. FormatQuality";
@@ -237,22 +229,21 @@ namespace ImageCompressor
             // textboxConvMessage
             // 
             textboxConvMessage.AcceptsReturn = true;
-            textboxConvMessage.Location = new System.Drawing.Point(16, 775);
-            textboxConvMessage.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            textboxConvMessage.Location = new System.Drawing.Point(12, 584);
             textboxConvMessage.Multiline = true;
             textboxConvMessage.Name = "textboxConvMessage";
             textboxConvMessage.ReadOnly = true;
             textboxConvMessage.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            textboxConvMessage.Size = new System.Drawing.Size(759, 143);
+            textboxConvMessage.Size = new System.Drawing.Size(532, 87);
             textboxConvMessage.TabIndex = 9;
+            textboxConvMessage.TextChanged += textboxConvMessage_TextChanged;
             // 
             // buttonClearMessage
             // 
             buttonClearMessage.BackColor = System.Drawing.SystemColors.Control;
-            buttonClearMessage.Location = new System.Drawing.Point(654, 39);
-            buttonClearMessage.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonClearMessage.Location = new System.Drawing.Point(458, 23);
             buttonClearMessage.Name = "buttonClearMessage";
-            buttonClearMessage.Size = new System.Drawing.Size(100, 36);
+            buttonClearMessage.Size = new System.Drawing.Size(70, 22);
             buttonClearMessage.TabIndex = 10;
             buttonClearMessage.Text = "Clear";
             buttonClearMessage.UseVisualStyleBackColor = false;
@@ -263,10 +254,9 @@ namespace ImageCompressor
             buttonProgramInfo.BackColor = System.Drawing.Color.Silver;
             buttonProgramInfo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             buttonProgramInfo.ForeColor = System.Drawing.SystemColors.ControlText;
-            buttonProgramInfo.Location = new System.Drawing.Point(10, 962);
-            buttonProgramInfo.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonProgramInfo.Location = new System.Drawing.Point(8, 696);
             buttonProgramInfo.Name = "buttonProgramInfo";
-            buttonProgramInfo.Size = new System.Drawing.Size(145, 36);
+            buttonProgramInfo.Size = new System.Drawing.Size(102, 22);
             buttonProgramInfo.TabIndex = 11;
             buttonProgramInfo.Text = "Program Info";
             buttonProgramInfo.UseVisualStyleBackColor = false;
@@ -274,10 +264,9 @@ namespace ImageCompressor
             // 
             // buttonSetPath
             // 
-            buttonSetPath.Location = new System.Drawing.Point(638, 35);
-            buttonSetPath.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonSetPath.Location = new System.Drawing.Point(447, 21);
             buttonSetPath.Name = "buttonSetPath";
-            buttonSetPath.Size = new System.Drawing.Size(108, 38);
+            buttonSetPath.Size = new System.Drawing.Size(76, 23);
             buttonSetPath.TabIndex = 12;
             buttonSetPath.Text = "Set path";
             buttonSetPath.UseVisualStyleBackColor = true;
@@ -285,20 +274,18 @@ namespace ImageCompressor
             // 
             // textboxPath
             // 
-            textboxPath.Location = new System.Drawing.Point(226, 39);
-            textboxPath.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            textboxPath.Location = new System.Drawing.Point(158, 23);
             textboxPath.Name = "textboxPath";
             textboxPath.ReadOnly = true;
-            textboxPath.Size = new System.Drawing.Size(404, 31);
+            textboxPath.Size = new System.Drawing.Size(284, 23);
             textboxPath.TabIndex = 14;
             // 
             // checkboxOutputFolder
             // 
             checkboxOutputFolder.AutoSize = true;
-            checkboxOutputFolder.Location = new System.Drawing.Point(15, 89);
-            checkboxOutputFolder.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            checkboxOutputFolder.Location = new System.Drawing.Point(10, 53);
             checkboxOutputFolder.Name = "checkboxOutputFolder";
-            checkboxOutputFolder.Size = new System.Drawing.Size(149, 29);
+            checkboxOutputFolder.Size = new System.Drawing.Size(99, 19);
             checkboxOutputFolder.TabIndex = 7;
             checkboxOutputFolder.Text = "Output folder";
             checkboxOutputFolder.UseVisualStyleBackColor = true;
@@ -316,11 +303,9 @@ namespace ImageCompressor
             groupPathOption.Controls.Add(textboxPath);
             groupPathOption.Controls.Add(checkboxOutputFolder);
             groupPathOption.Controls.Add(buttonSetPath);
-            groupPathOption.Location = new System.Drawing.Point(17, 169);
-            groupPathOption.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            groupPathOption.Location = new System.Drawing.Point(14, 217);
             groupPathOption.Name = "groupPathOption";
-            groupPathOption.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            groupPathOption.Size = new System.Drawing.Size(761, 175);
+            groupPathOption.Size = new System.Drawing.Size(533, 105);
             groupPathOption.TabIndex = 15;
             groupPathOption.TabStop = false;
             groupPathOption.Text = "Path Option";
@@ -330,10 +315,9 @@ namespace ImageCompressor
             checkboxOverwrite.BackColor = System.Drawing.Color.Transparent;
             checkboxOverwrite.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
             checkboxOverwrite.ForeColor = System.Drawing.Color.DarkRed;
-            checkboxOverwrite.Location = new System.Drawing.Point(536, 89);
-            checkboxOverwrite.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            checkboxOverwrite.Location = new System.Drawing.Point(375, 53);
             checkboxOverwrite.Name = "checkboxOverwrite";
-            checkboxOverwrite.Size = new System.Drawing.Size(208, 29);
+            checkboxOverwrite.Size = new System.Drawing.Size(146, 17);
             checkboxOverwrite.TabIndex = 22;
             checkboxOverwrite.Text = "Allow file overwriting";
             checkboxOverwrite.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -343,10 +327,10 @@ namespace ImageCompressor
             // checkboxSuffix
             // 
             checkboxSuffix.AutoSize = true;
-            checkboxSuffix.Location = new System.Drawing.Point(15, 129);
-            checkboxSuffix.Margin = new System.Windows.Forms.Padding(1, 2, 1, 2);
+            checkboxSuffix.Location = new System.Drawing.Point(10, 77);
+            checkboxSuffix.Margin = new System.Windows.Forms.Padding(1);
             checkboxSuffix.Name = "checkboxSuffix";
-            checkboxSuffix.Size = new System.Drawing.Size(203, 29);
+            checkboxSuffix.Size = new System.Drawing.Size(137, 19);
             checkboxSuffix.TabIndex = 21;
             checkboxSuffix.Text = "Suffix of output files";
             checkboxSuffix.UseVisualStyleBackColor = true;
@@ -354,22 +338,20 @@ namespace ImageCompressor
             // 
             // textBoxOutputFolder
             // 
-            textBoxOutputFolder.Location = new System.Drawing.Point(223, 87);
-            textBoxOutputFolder.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            textBoxOutputFolder.Location = new System.Drawing.Point(156, 52);
             textBoxOutputFolder.MaxLength = 10;
             textBoxOutputFolder.Name = "textBoxOutputFolder";
-            textBoxOutputFolder.Size = new System.Drawing.Size(134, 31);
+            textBoxOutputFolder.Size = new System.Drawing.Size(95, 23);
             textBoxOutputFolder.TabIndex = 20;
             textBoxOutputFolder.Text = "res";
             // 
             // textBoxSuffix
             // 
             textBoxSuffix.Enabled = false;
-            textBoxSuffix.Location = new System.Drawing.Point(223, 126);
-            textBoxSuffix.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            textBoxSuffix.Location = new System.Drawing.Point(156, 76);
             textBoxSuffix.MaxLength = 10;
             textBoxSuffix.Name = "textBoxSuffix";
-            textBoxSuffix.Size = new System.Drawing.Size(134, 31);
+            textBoxSuffix.Size = new System.Drawing.Size(95, 23);
             textBoxSuffix.TabIndex = 18;
             textBoxSuffix.Text = "(1)";
             textBoxSuffix.TextChanged += textBox2_TextChanged;
@@ -380,10 +362,9 @@ namespace ImageCompressor
             checkboxDelorg.BackColor = System.Drawing.Color.RosyBrown;
             checkboxDelorg.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
             checkboxDelorg.ForeColor = System.Drawing.Color.DarkRed;
-            checkboxDelorg.Location = new System.Drawing.Point(536, 126);
-            checkboxDelorg.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            checkboxDelorg.Location = new System.Drawing.Point(375, 76);
             checkboxDelorg.Name = "checkboxDelorg";
-            checkboxDelorg.Size = new System.Drawing.Size(208, 29);
+            checkboxDelorg.Size = new System.Drawing.Size(146, 17);
             checkboxDelorg.TabIndex = 17;
             checkboxDelorg.Text = "Delete origin files";
             checkboxDelorg.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -393,19 +374,17 @@ namespace ImageCompressor
             // labelSaveMode
             // 
             labelSaveMode.AutoSize = true;
-            labelSaveMode.Location = new System.Drawing.Point(13, 40);
-            labelSaveMode.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelSaveMode.Location = new System.Drawing.Point(9, 24);
             labelSaveMode.Name = "labelSaveMode";
-            labelSaveMode.Size = new System.Drawing.Size(104, 25);
+            labelSaveMode.Size = new System.Drawing.Size(67, 15);
             labelSaveMode.TabIndex = 16;
             labelSaveMode.Text = "Save mode";
             // 
             // buttonSaveMode
             // 
-            buttonSaveMode.Location = new System.Drawing.Point(125, 35);
-            buttonSaveMode.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonSaveMode.Location = new System.Drawing.Point(88, 21);
             buttonSaveMode.Name = "buttonSaveMode";
-            buttonSaveMode.Size = new System.Drawing.Size(93, 38);
+            buttonSaveMode.Size = new System.Drawing.Size(65, 23);
             buttonSaveMode.TabIndex = 15;
             buttonSaveMode.Text = "Auto";
             buttonSaveMode.UseVisualStyleBackColor = true;
@@ -415,10 +394,9 @@ namespace ImageCompressor
             // 
             radioMsgshow.AutoSize = true;
             radioMsgshow.Checked = true;
-            radioMsgshow.Location = new System.Drawing.Point(9, 36);
-            radioMsgshow.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            radioMsgshow.Location = new System.Drawing.Point(6, 22);
             radioMsgshow.Name = "radioMsgshow";
-            radioMsgshow.Size = new System.Drawing.Size(104, 29);
+            radioMsgshow.Size = new System.Drawing.Size(71, 19);
             radioMsgshow.TabIndex = 17;
             radioMsgshow.TabStop = true;
             radioMsgshow.Text = "Show all";
@@ -427,10 +405,9 @@ namespace ImageCompressor
             // radioMsgerror
             // 
             radioMsgerror.AutoSize = true;
-            radioMsgerror.Location = new System.Drawing.Point(114, 36);
-            radioMsgerror.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            radioMsgerror.Location = new System.Drawing.Point(80, 22);
             radioMsgerror.Name = "radioMsgerror";
-            radioMsgerror.Size = new System.Drawing.Size(119, 29);
+            radioMsgerror.Size = new System.Drawing.Size(79, 19);
             radioMsgerror.TabIndex = 19;
             radioMsgerror.Text = "Only error";
             radioMsgerror.UseVisualStyleBackColor = true;
@@ -438,10 +415,9 @@ namespace ImageCompressor
             // radioMsgnone
             // 
             radioMsgnone.AutoSize = true;
-            radioMsgnone.Location = new System.Drawing.Point(236, 36);
-            radioMsgnone.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            radioMsgnone.Location = new System.Drawing.Point(165, 22);
             radioMsgnone.Name = "radioMsgnone";
-            radioMsgnone.Size = new System.Drawing.Size(82, 29);
+            radioMsgnone.Size = new System.Drawing.Size(54, 19);
             radioMsgnone.TabIndex = 20;
             radioMsgnone.Text = "None";
             radioMsgnone.UseVisualStyleBackColor = true;
@@ -454,11 +430,9 @@ namespace ImageCompressor
             groupMessageOption.Controls.Add(radioMsgnone);
             groupMessageOption.Controls.Add(radioMsgerror);
             groupMessageOption.Controls.Add(buttonClearMessage);
-            groupMessageOption.Location = new System.Drawing.Point(15, 680);
-            groupMessageOption.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            groupMessageOption.Location = new System.Drawing.Point(13, 527);
             groupMessageOption.Name = "groupMessageOption";
-            groupMessageOption.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            groupMessageOption.Size = new System.Drawing.Size(762, 85);
+            groupMessageOption.Size = new System.Drawing.Size(531, 51);
             groupMessageOption.TabIndex = 21;
             groupMessageOption.TabStop = false;
             groupMessageOption.Text = "Message option";
@@ -466,10 +440,9 @@ namespace ImageCompressor
             // buttonSaveMsg
             // 
             buttonSaveMsg.BackColor = System.Drawing.SystemColors.Control;
-            buttonSaveMsg.Location = new System.Drawing.Point(433, 39);
-            buttonSaveMsg.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonSaveMsg.Location = new System.Drawing.Point(303, 23);
             buttonSaveMsg.Name = "buttonSaveMsg";
-            buttonSaveMsg.Size = new System.Drawing.Size(107, 36);
+            buttonSaveMsg.Size = new System.Drawing.Size(75, 22);
             buttonSaveMsg.TabIndex = 32;
             buttonSaveMsg.Text = "Save log";
             buttonSaveMsg.UseVisualStyleBackColor = false;
@@ -478,10 +451,9 @@ namespace ImageCompressor
             // buttonCopyMsg
             // 
             buttonCopyMsg.BackColor = System.Drawing.SystemColors.Control;
-            buttonCopyMsg.Location = new System.Drawing.Point(548, 39);
-            buttonCopyMsg.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonCopyMsg.Location = new System.Drawing.Point(384, 23);
             buttonCopyMsg.Name = "buttonCopyMsg";
-            buttonCopyMsg.Size = new System.Drawing.Size(98, 36);
+            buttonCopyMsg.Size = new System.Drawing.Size(69, 22);
             buttonCopyMsg.TabIndex = 31;
             buttonCopyMsg.Text = "Copy";
             buttonCopyMsg.UseVisualStyleBackColor = false;
@@ -489,12 +461,11 @@ namespace ImageCompressor
             // 
             // numscrollWidth
             // 
-            numscrollWidth.Location = new System.Drawing.Point(212, 30);
-            numscrollWidth.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            numscrollWidth.Location = new System.Drawing.Point(148, 18);
             numscrollWidth.Maximum = new decimal(new int[] { 2048, 0, 0, 0 });
             numscrollWidth.Minimum = new decimal(new int[] { 5, 0, 0, 0 });
             numscrollWidth.Name = "numscrollWidth";
-            numscrollWidth.Size = new System.Drawing.Size(87, 31);
+            numscrollWidth.Size = new System.Drawing.Size(61, 23);
             numscrollWidth.TabIndex = 22;
             numscrollWidth.Value = new decimal(new int[] { 512, 0, 0, 0 });
             // 
@@ -510,11 +481,9 @@ namespace ImageCompressor
             groupRatioSize.Controls.Add(radioSize);
             groupRatioSize.Controls.Add(numscrollHeight);
             groupRatioSize.Controls.Add(numscrollWidth);
-            groupRatioSize.Location = new System.Drawing.Point(8, 28);
-            groupRatioSize.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            groupRatioSize.Location = new System.Drawing.Point(6, 17);
             groupRatioSize.Name = "groupRatioSize";
-            groupRatioSize.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            groupRatioSize.Size = new System.Drawing.Size(330, 115);
+            groupRatioSize.Size = new System.Drawing.Size(231, 69);
             groupRatioSize.TabIndex = 22;
             groupRatioSize.TabStop = false;
             groupRatioSize.Text = "RatioSize";
@@ -522,9 +491,10 @@ namespace ImageCompressor
             // labelPercentH
             // 
             labelPercentH.AutoSize = true;
-            labelPercentH.Location = new System.Drawing.Point(285, 69);
+            labelPercentH.Location = new System.Drawing.Point(200, 41);
+            labelPercentH.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             labelPercentH.Name = "labelPercentH";
-            labelPercentH.Size = new System.Drawing.Size(27, 25);
+            labelPercentH.Size = new System.Drawing.Size(17, 15);
             labelPercentH.TabIndex = 33;
             labelPercentH.Text = "%";
             labelPercentH.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -532,50 +502,51 @@ namespace ImageCompressor
             // labelPercentW
             // 
             labelPercentW.AutoSize = true;
-            labelPercentW.Location = new System.Drawing.Point(285, 33);
+            labelPercentW.Location = new System.Drawing.Point(200, 20);
+            labelPercentW.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             labelPercentW.Name = "labelPercentW";
-            labelPercentW.Size = new System.Drawing.Size(27, 25);
+            labelPercentW.Size = new System.Drawing.Size(17, 15);
             labelPercentW.TabIndex = 32;
             labelPercentW.Text = "%";
             labelPercentW.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // numscrollRatioH
             // 
-            numscrollRatioH.Location = new System.Drawing.Point(212, 68);
-            numscrollRatioH.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            numscrollRatioH.Location = new System.Drawing.Point(148, 41);
             numscrollRatioH.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             numscrollRatioH.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numscrollRatioH.Name = "numscrollRatioH";
-            numscrollRatioH.Size = new System.Drawing.Size(69, 31);
+            numscrollRatioH.Size = new System.Drawing.Size(48, 23);
             numscrollRatioH.TabIndex = 31;
             numscrollRatioH.Value = new decimal(new int[] { 100, 0, 0, 0 });
             // 
             // label8
             // 
             label8.AutoSize = true;
-            label8.Location = new System.Drawing.Point(180, 68);
+            label8.Location = new System.Drawing.Point(126, 41);
+            label8.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             label8.Name = "label8";
-            label8.Size = new System.Drawing.Size(25, 25);
+            label8.Size = new System.Drawing.Size(16, 15);
             label8.TabIndex = 30;
             label8.Text = "H";
             // 
             // label9
             // 
             label9.AutoSize = true;
-            label9.Location = new System.Drawing.Point(180, 35);
+            label9.Location = new System.Drawing.Point(126, 21);
+            label9.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             label9.Name = "label9";
-            label9.Size = new System.Drawing.Size(29, 25);
+            label9.Size = new System.Drawing.Size(18, 15);
             label9.TabIndex = 29;
             label9.Text = "W";
             // 
             // numscrollRatioW
             // 
-            numscrollRatioW.Location = new System.Drawing.Point(212, 30);
-            numscrollRatioW.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            numscrollRatioW.Location = new System.Drawing.Point(148, 18);
             numscrollRatioW.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             numscrollRatioW.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numscrollRatioW.Name = "numscrollRatioW";
-            numscrollRatioW.Size = new System.Drawing.Size(69, 31);
+            numscrollRatioW.Size = new System.Drawing.Size(48, 23);
             numscrollRatioW.TabIndex = 28;
             numscrollRatioW.Value = new decimal(new int[] { 100, 0, 0, 0 });
             // 
@@ -583,9 +554,10 @@ namespace ImageCompressor
             // 
             radioRatio.AutoSize = true;
             radioRatio.Checked = true;
-            radioRatio.Location = new System.Drawing.Point(9, 32);
+            radioRatio.Location = new System.Drawing.Point(6, 19);
+            radioRatio.Margin = new System.Windows.Forms.Padding(2);
             radioRatio.Name = "radioRatio";
-            radioRatio.Size = new System.Drawing.Size(139, 29);
+            radioRatio.Size = new System.Drawing.Size(95, 19);
             radioRatio.TabIndex = 27;
             radioRatio.TabStop = true;
             radioRatio.Text = "Ratio (100%)";
@@ -595,9 +567,10 @@ namespace ImageCompressor
             // radioSize
             // 
             radioSize.AutoSize = true;
-            radioSize.Location = new System.Drawing.Point(7, 70);
+            radioSize.Location = new System.Drawing.Point(5, 42);
+            radioSize.Margin = new System.Windows.Forms.Padding(2);
             radioSize.Name = "radioSize";
-            radioSize.Size = new System.Drawing.Size(135, 29);
+            radioSize.Size = new System.Drawing.Size(91, 19);
             radioSize.TabIndex = 23;
             radioSize.Text = "Custom size";
             radioSize.UseVisualStyleBackColor = true;
@@ -605,12 +578,11 @@ namespace ImageCompressor
             // 
             // numscrollHeight
             // 
-            numscrollHeight.Location = new System.Drawing.Point(212, 69);
-            numscrollHeight.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            numscrollHeight.Location = new System.Drawing.Point(148, 41);
             numscrollHeight.Maximum = new decimal(new int[] { 2048, 0, 0, 0 });
             numscrollHeight.Minimum = new decimal(new int[] { 5, 0, 0, 0 });
             numscrollHeight.Name = "numscrollHeight";
-            numscrollHeight.Size = new System.Drawing.Size(87, 31);
+            numscrollHeight.Size = new System.Drawing.Size(61, 23);
             numscrollHeight.TabIndex = 25;
             numscrollHeight.Value = new decimal(new int[] { 512, 0, 0, 0 });
             // 
@@ -619,20 +591,18 @@ namespace ImageCompressor
             comboStretch.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             comboStretch.FormattingEnabled = true;
             comboStretch.Items.AddRange(new object[] { "None", "Stretch" });
-            comboStretch.Location = new System.Drawing.Point(84, 36);
-            comboStretch.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            comboStretch.Location = new System.Drawing.Point(59, 22);
             comboStretch.Name = "comboStretch";
-            comboStretch.Size = new System.Drawing.Size(121, 33);
+            comboStretch.Size = new System.Drawing.Size(86, 23);
             comboStretch.TabIndex = 26;
             comboStretch.SelectedIndexChanged += comboBox2_SelectedIndexChanged;
             // 
             // labelStretch
             // 
             labelStretch.AutoSize = true;
-            labelStretch.Location = new System.Drawing.Point(11, 39);
-            labelStretch.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelStretch.Location = new System.Drawing.Point(8, 23);
             labelStretch.Name = "labelStretch";
-            labelStretch.Size = new System.Drawing.Size(69, 25);
+            labelStretch.Size = new System.Drawing.Size(45, 15);
             labelStretch.TabIndex = 27;
             labelStretch.Text = "Stretch";
             // 
@@ -642,21 +612,18 @@ namespace ImageCompressor
             groupStretchOption.Controls.Add(labelBGColor);
             groupStretchOption.Controls.Add(comboStretch);
             groupStretchOption.Controls.Add(labelStretch);
-            groupStretchOption.Location = new System.Drawing.Point(8, 153);
-            groupStretchOption.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            groupStretchOption.Location = new System.Drawing.Point(6, 92);
             groupStretchOption.Name = "groupStretchOption";
-            groupStretchOption.Padding = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            groupStretchOption.Size = new System.Drawing.Size(358, 88);
+            groupStretchOption.Size = new System.Drawing.Size(251, 53);
             groupStretchOption.TabIndex = 28;
             groupStretchOption.TabStop = false;
             groupStretchOption.Text = "Option3. StretchBGColor";
             // 
             // buttonBg
             // 
-            buttonBg.Location = new System.Drawing.Point(293, 26);
-            buttonBg.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonBg.Location = new System.Drawing.Point(205, 16);
             buttonBg.Name = "buttonBg";
-            buttonBg.Size = new System.Drawing.Size(45, 47);
+            buttonBg.Size = new System.Drawing.Size(32, 28);
             buttonBg.TabIndex = 29;
             buttonBg.UseVisualStyleBackColor = true;
             buttonBg.Click += button4_Click_1;
@@ -664,10 +631,9 @@ namespace ImageCompressor
             // labelBGColor
             // 
             labelBGColor.AutoSize = true;
-            labelBGColor.Location = new System.Drawing.Point(212, 38);
-            labelBGColor.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelBGColor.Location = new System.Drawing.Point(148, 23);
             labelBGColor.Name = "labelBGColor";
-            labelBGColor.Size = new System.Drawing.Size(79, 25);
+            labelBGColor.Size = new System.Drawing.Size(51, 15);
             labelBGColor.TabIndex = 28;
             labelBGColor.Text = "BGColor";
             // 
@@ -676,10 +642,9 @@ namespace ImageCompressor
             buttonCheckUpdate.BackColor = System.Drawing.Color.DarkSeaGreen;
             buttonCheckUpdate.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             buttonCheckUpdate.ForeColor = System.Drawing.SystemColors.ControlText;
-            buttonCheckUpdate.Location = new System.Drawing.Point(165, 962);
-            buttonCheckUpdate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            buttonCheckUpdate.Location = new System.Drawing.Point(117, 696);
             buttonCheckUpdate.Name = "buttonCheckUpdate";
-            buttonCheckUpdate.Size = new System.Drawing.Size(150, 36);
+            buttonCheckUpdate.Size = new System.Drawing.Size(105, 22);
             buttonCheckUpdate.TabIndex = 29;
             buttonCheckUpdate.Text = "Check Update";
             buttonCheckUpdate.UseVisualStyleBackColor = false;
@@ -687,26 +652,27 @@ namespace ImageCompressor
             // 
             // progbarConv
             // 
-            progbarConv.Location = new System.Drawing.Point(322, 965);
+            progbarConv.Location = new System.Drawing.Point(226, 698);
+            progbarConv.Margin = new System.Windows.Forms.Padding(2);
             progbarConv.Name = "progbarConv";
-            progbarConv.Size = new System.Drawing.Size(455, 32);
+            progbarConv.Size = new System.Drawing.Size(318, 19);
             progbarConv.TabIndex = 30;
             // 
             // labelProgress
             // 
-            labelProgress.Location = new System.Drawing.Point(12, 923);
-            labelProgress.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            labelProgress.Location = new System.Drawing.Point(9, 673);
             labelProgress.Name = "labelProgress";
-            labelProgress.Size = new System.Drawing.Size(763, 34);
+            labelProgress.Size = new System.Drawing.Size(534, 20);
             labelProgress.TabIndex = 23;
             labelProgress.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // buttonExText
             // 
             buttonExText.Enabled = false;
-            buttonExText.Location = new System.Drawing.Point(803, 811);
+            buttonExText.Location = new System.Drawing.Point(562, 487);
+            buttonExText.Margin = new System.Windows.Forms.Padding(2);
             buttonExText.Name = "buttonExText";
-            buttonExText.Size = new System.Drawing.Size(145, 34);
+            buttonExText.Size = new System.Drawing.Size(102, 20);
             buttonExText.TabIndex = 31;
             buttonExText.Text = "exceptiontest";
             buttonExText.UseVisualStyleBackColor = true;
@@ -714,9 +680,10 @@ namespace ImageCompressor
             // 
             // buttonOptionSwitch
             // 
-            buttonOptionSwitch.Location = new System.Drawing.Point(360, 76);
+            buttonOptionSwitch.Location = new System.Drawing.Point(252, 46);
+            buttonOptionSwitch.Margin = new System.Windows.Forms.Padding(2);
             buttonOptionSwitch.Name = "buttonOptionSwitch";
-            buttonOptionSwitch.Size = new System.Drawing.Size(45, 42);
+            buttonOptionSwitch.Size = new System.Drawing.Size(32, 25);
             buttonOptionSwitch.TabIndex = 36;
             buttonOptionSwitch.Text = "↔";
             buttonOptionSwitch.UseVisualStyleBackColor = true;
@@ -729,27 +696,30 @@ namespace ImageCompressor
             groupImageOption.Controls.Add(groupRotateFlip);
             groupImageOption.Controls.Add(buttonOptionSwitch);
             groupImageOption.Controls.Add(groupBox1);
-            groupImageOption.Location = new System.Drawing.Point(17, 352);
+            groupImageOption.Location = new System.Drawing.Point(14, 327);
+            groupImageOption.Margin = new System.Windows.Forms.Padding(2);
             groupImageOption.Name = "groupImageOption";
-            groupImageOption.Size = new System.Drawing.Size(762, 258);
+            groupImageOption.Padding = new System.Windows.Forms.Padding(2);
+            groupImageOption.Size = new System.Drawing.Size(533, 155);
             groupImageOption.TabIndex = 23;
             groupImageOption.TabStop = false;
             groupImageOption.Text = "Image Option";
             // 
             // listViewImages
             // 
-            listViewImages.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { columnRes, columnPath, columnImageInfo, columnConvOption, columnPathOption });
-            listViewImages.Location = new System.Drawing.Point(18, 52);
+            listViewImages.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { columnID, columnPath, columnImageInfo, columnConvOption, columnPathOption, columnRes });
+            listViewImages.Location = new System.Drawing.Point(13, 31);
+            listViewImages.Margin = new System.Windows.Forms.Padding(2);
             listViewImages.Name = "listViewImages";
-            listViewImages.Size = new System.Drawing.Size(761, 109);
+            listViewImages.Size = new System.Drawing.Size(534, 181);
             listViewImages.TabIndex = 32;
             listViewImages.UseCompatibleStateImageBehavior = false;
             listViewImages.View = System.Windows.Forms.View.Details;
             listViewImages.SelectedIndexChanged += listViewImages_SelectedIndexChanged;
             // 
-            // columnRes
+            // columnID
             // 
-            columnRes.Text = "Res";
+            columnID.Text = "ID";
             // 
             // columnPath
             // 
@@ -758,7 +728,7 @@ namespace ImageCompressor
             // 
             // columnImageInfo
             // 
-            columnImageInfo.Text = "ImageInfo";
+            columnImageInfo.Text = "Image";
             columnImageInfo.Width = 150;
             // 
             // columnConvOption
@@ -771,11 +741,16 @@ namespace ImageCompressor
             columnPathOption.Text = "PathOption";
             columnPathOption.Width = 200;
             // 
+            // columnRes
+            // 
+            columnRes.Text = "Res";
+            // 
             // buttonOptionOpenClose
             // 
-            buttonOptionOpenClose.Location = new System.Drawing.Point(655, 12);
+            buttonOptionOpenClose.Location = new System.Drawing.Point(458, 7);
+            buttonOptionOpenClose.Margin = new System.Windows.Forms.Padding(2);
             buttonOptionOpenClose.Name = "buttonOptionOpenClose";
-            buttonOptionOpenClose.Size = new System.Drawing.Size(123, 34);
+            buttonOptionOpenClose.Size = new System.Drawing.Size(86, 22);
             buttonOptionOpenClose.TabIndex = 33;
             buttonOptionOpenClose.Text = "Option";
             buttonOptionOpenClose.UseVisualStyleBackColor = true;
@@ -784,9 +759,10 @@ namespace ImageCompressor
             // buttonDeleteImages
             // 
             buttonDeleteImages.BackColor = System.Drawing.Color.RosyBrown;
-            buttonDeleteImages.Location = new System.Drawing.Point(135, 12);
+            buttonDeleteImages.Location = new System.Drawing.Point(94, 8);
+            buttonDeleteImages.Margin = new System.Windows.Forms.Padding(2);
             buttonDeleteImages.Name = "buttonDeleteImages";
-            buttonDeleteImages.Size = new System.Drawing.Size(110, 34);
+            buttonDeleteImages.Size = new System.Drawing.Size(77, 20);
             buttonDeleteImages.TabIndex = 34;
             buttonDeleteImages.Text = "Delete";
             buttonDeleteImages.UseVisualStyleBackColor = false;
@@ -794,9 +770,10 @@ namespace ImageCompressor
             // 
             // buttonAddImages
             // 
-            buttonAddImages.Location = new System.Drawing.Point(17, 12);
+            buttonAddImages.Location = new System.Drawing.Point(8, 8);
+            buttonAddImages.Margin = new System.Windows.Forms.Padding(2);
             buttonAddImages.Name = "buttonAddImages";
-            buttonAddImages.Size = new System.Drawing.Size(112, 34);
+            buttonAddImages.Size = new System.Drawing.Size(78, 20);
             buttonAddImages.TabIndex = 35;
             buttonAddImages.Text = "Add";
             buttonAddImages.UseVisualStyleBackColor = true;
@@ -805,17 +782,19 @@ namespace ImageCompressor
             // labelDebugMsg
             // 
             labelDebugMsg.Font = new System.Drawing.Font("맑은 고딕", 7F);
-            labelDebugMsg.Location = new System.Drawing.Point(15, 1003);
+            labelDebugMsg.Location = new System.Drawing.Point(11, 721);
+            labelDebugMsg.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             labelDebugMsg.Name = "labelDebugMsg";
-            labelDebugMsg.Size = new System.Drawing.Size(764, 51);
+            labelDebugMsg.Size = new System.Drawing.Size(535, 31);
             labelDebugMsg.TabIndex = 37;
             labelDebugMsg.Text = "label1";
             // 
             // buttonSetDefault
             // 
-            buttonSetDefault.Location = new System.Drawing.Point(531, 12);
+            buttonSetDefault.Location = new System.Drawing.Point(372, 8);
+            buttonSetDefault.Margin = new System.Windows.Forms.Padding(2);
             buttonSetDefault.Name = "buttonSetDefault";
-            buttonSetDefault.Size = new System.Drawing.Size(116, 34);
+            buttonSetDefault.Size = new System.Drawing.Size(81, 22);
             buttonSetDefault.TabIndex = 38;
             buttonSetDefault.Text = "Set Default";
             buttonSetDefault.UseVisualStyleBackColor = true;
@@ -824,10 +803,10 @@ namespace ImageCompressor
             // ImageCompressor
             // 
             AllowDrop = true;
-            AutoScaleDimensions = new System.Drawing.SizeF(10F, 25F);
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            ClientSize = new System.Drawing.Size(796, 1056);
+            ClientSize = new System.Drawing.Size(557, 761);
             Controls.Add(buttonSetDefault);
             Controls.Add(labelDebugMsg);
             Controls.Add(buttonAddImages);
@@ -844,7 +823,6 @@ namespace ImageCompressor
             Controls.Add(groupPathOption);
             Controls.Add(buttonProgramInfo);
             Controls.Add(textboxConvMessage);
-            Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             MaximizeBox = false;
             Name = "ImageCompressor";
             Text = "ImageCompressor 0.3.0 (update 261225, by devpolar)";
@@ -941,6 +919,7 @@ namespace ImageCompressor
         private System.Windows.Forms.ColumnHeader columnRes;
         private System.Windows.Forms.Label labelDebugMsg;
         private System.Windows.Forms.Button buttonSetDefault;
+        private System.Windows.Forms.ColumnHeader columnID;
     }
 }
 

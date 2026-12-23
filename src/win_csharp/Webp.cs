@@ -13,17 +13,6 @@ namespace ImageCompressor
 {
     static public class WebP
     {
-        public static Bitmap ResizeBitmap(Bitmap original, int newWidth, int newHeight)
-        {
-            Bitmap resized = new Bitmap(newWidth, newHeight, PixelFormat.Format32bppArgb);
-            using (Graphics g = Graphics.FromImage(resized))
-            {
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                g.DrawImage(original, 0, 0, newWidth, newHeight);
-            }
-            original.Dispose();
-            return resized;
-        }
         [DllImport("libwebp.dll", CallingConvention = CallingConvention.Cdecl)]
         private static extern IntPtr WebPDecodeRGBA(byte[] data, int dataSize, out int width, out int height);
 

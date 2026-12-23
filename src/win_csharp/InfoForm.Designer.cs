@@ -82,7 +82,7 @@ namespace ImageCompressor
             label3.Name = "label3";
             label3.Size = new System.Drawing.Size(490, 31);
             label3.TabIndex = 3;
-            label3.Text = "ImageCompress v0.2.4 update 261219";
+            label3.Text = "ImageCompress v0.3.0 update 261225";
             // 
             // labelShow
             // 
