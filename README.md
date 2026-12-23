@@ -2,7 +2,13 @@
 
 # ImageCompressor 0.2.4
 
+- Screenshot
 <img width="510" alt="image" src="./thumb.jpg" />
+
+- How to use (demo)
+
+
+[![Video Label](http://img.youtube.com/vi/erJ0JZSaMYc/0.jpg)](https://youtu.be/erJ0JZSaMYc?t=0s)
 
 ## README ❗
 - KOREAN : [ImageCompressor (by noksek2) 한국어판 문서](./README_KR.md)
