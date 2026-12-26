@@ -73,22 +73,30 @@ namespace ImageCompressor
     {
         private readonly System.Windows.Forms.Timer _memoryTimer = new System.Windows.Forms.Timer();
         long procTime = 0L;
-        Dictionary<int, IMCData> imcDataTable = new Dictionary<int, IMCData>();
+        public static Dictionary<int, IMCData> imcDataTable = new Dictionary<int, IMCData>();
+
+        public static IMCData defaultIMCData = new IMCData();
+
         Dictionary<string, int> pathIDTable = new Dictionary<string, int>();
-        IMCUIStateCheker stateCheker;
-        string defaultPathInfoText;
-        string defaultConvInfoText;
+        IMCUIStateCheker uiStateChecker;
+        public static string defaultPathInfoText;
+        public static string defaultConvInfoText;
         int failedOptionCount = 0;
         int bitmapIDCount = 0;
 
         //Controls will be disabled when convert starts, or error, etc.
         //So I needs control list.
-        Control[] actControls;
-        bool[] prevControls;
-        IMCData defaultIMCData = new IMCData();
 
-        int openOptionHeight;
-        int closeOptionHeight;
+        static public Dictionary<string, IMCData> Fuck = new Dictionary<string, IMCData>();
+        static public void ChangeIMCDataTable(int ID, IMCConvInfoData conv, IMCPathInfoData path)
+        {
+            IMCData data;
+            ImageCompressor.imcDataTable.TryGetValue(ID, out data);
+            data.convInfo = conv;
+            data.pathInfo = path;
+        }
+
+        
         bool isRotateFlipFirst = false;
 
         ImageList thumbImages = new ImageList
@@ -106,20 +114,16 @@ namespace ImageCompressor
             comboRotation.SelectedIndex = 0;
             comboFlip.SelectedIndex = 0;
             buttonBg.BackColor = Color.White;
-
-
-            InitControlls();
+            listViewImages.SmallImageList = thumbImages;
             //add controls to unable/show
+            InitOptions();
             InitActControlls();
             InitToolTip();
             InitClock();
-            InitDefaultOption();
-            listViewImages.SmallImageList = thumbImages;
+            
         }
-
-        void InitDefaultOption()
+        void InitOptions()
         {
-
             IMCPathInfoData defaultPathInfo = new IMCPathInfoData()
             {
                 isOutputFolder = true,
@@ -127,7 +131,7 @@ namespace ImageCompressor
                 isOverwrite = false,
                 isDeleteOrigin = false,
                 isPathMode = false,
-                resPath = "res",
+                outputFolder = "res",
                 savePath = "",
                 resSuffix = "",
             };
@@ -140,15 +144,13 @@ namespace ImageCompressor
                 isSizeMode = false,
                 resW = 100,
                 resH = 100,
-                formType = IMCFormatType.Invalid,
+                formType = IMCFormatType.Jpg,
                 quality = 90,
             };
             defaultIMCData.pathInfo = defaultPathInfo;
             defaultIMCData.convInfo = defaultConvInfo;
             defaultPathInfoText = defaultPathInfo.MakeText();
             defaultConvInfoText = defaultConvInfo.MakeText();
-
-            StartDefaultOption();
         }
         private readonly string _msg = new string(' ', 512);   // 전용 버퍼
         private void UpdateMemoryLabel()
@@ -206,47 +208,67 @@ namespace ImageCompressor
             _memoryTimer.Tick += (_, __) => UpdateMemoryLabel();
             _memoryTimer.Start();
         }
-        void InitControlls()
-        {
-            stateCheker = new IMCUIStateCheker(actControls);
-            openOptionHeight = buttonConvert.Location.Y - listViewImages.Location.Y - 10;
-            closeOptionHeight = groupPathOption.Location.Y - listViewImages.Location.Y - 10;
-            buttonConvert.Enabled = false;
-            buttonSetPath.Enabled = false;
-            textboxPath.Enabled = false;
-            checkboxOutputFolder.Checked = true;
-
-            radioSize.Checked = false;
-            numscrollHeight.Enabled = numscrollWidth.Enabled = false;
-
-
-            listViewImages.FullRowSelect = true;
-            listViewImages.GridLines = true;
-            listViewImages.Height = closeOptionHeight;
-            groupImageOption.Show();
-            groupPathOption.Show();
-
-            radioRatio_CheckedChanged(null, null);
-        }
+       
         void InitActControlls()
         {
-            actControls =
-            [
-                groupRotateFlip,
-                groupPathOption,
-                groupMessageOption,
-                groupRatioSize,
-                groupStretchOption,
-                buttonClearMessage,
-                buttonProgramInfo,
-                buttonCheckUpdate,
-                buttonConvert
-            ];
-            prevControls = new bool[actControls.Count];
-            for (int i = 0; i < actControls.Count; i += 1)
-            {
-                prevControls[i] = actControls[i].Enabled;
-            }
+            Control[] actControls = new Control[(int)IMCUIIndex.MaxCount];
+
+            actControls[(int)IMCUIIndex.LabelPercentW] = labelPercentW;
+            actControls[(int)IMCUIIndex.LabelPercentH] = labelPercentH;
+            actControls[(int)IMCUIIndex.LabelImgInfo] = labelImgInfo;
+            actControls[(int)IMCUIIndex.LabelImagePath] = labelImagePath;
+
+
+            actControls[(int)IMCUIIndex.ComboFormat] = comboImageFormat;
+            actControls[(int)IMCUIIndex.ComboRotate] = comboRotation;
+            actControls[(int)IMCUIIndex.ComboFlip] = comboFlip;
+            actControls[(int)IMCUIIndex.ComboStretch] = comboStretch;
+            
+
+            actControls[(int)IMCUIIndex.NumscrollQuality] = numscrollQuality;
+            
+            actControls[(int)IMCUIIndex.NumscrollImageW] = numscrollImageW;
+            actControls[(int)IMCUIIndex.NumscrollImageH] = numscrollImageH;
+            actControls[(int)IMCUIIndex.NumscrollRatioW] = numscrollRatioW;
+            actControls[(int)IMCUIIndex.NumscrollRatioH] = numscrollRatioH;
+
+
+            actControls[(int)IMCUIIndex.RadioRatio] = radioRatio;
+            actControls[(int)IMCUIIndex.RadioSize] = radioSize;
+
+            actControls[(int)IMCUIIndex.TextboxPath] = textboxPath;
+            actControls[(int)IMCUIIndex.TextboxOutputFolder] = textboxOutputFolder;
+            actControls[(int)IMCUIIndex.TextboxSuffix] = textboxSuffix;
+
+
+            actControls[(int)IMCUIIndex.ButtonSetPath] = buttonSetPath;
+            actControls[(int)IMCUIIndex.ButtonSaveMode] = buttonSaveMode;
+
+            actControls[(int)IMCUIIndex.ButtonClearMessage] = buttonClearMessage;
+            actControls[(int)IMCUIIndex.ButtonProgramInfo] = buttonProgramInfo;
+            actControls[(int)IMCUIIndex.ButtonCheckUpdate] = buttonCheckUpdate;
+            actControls[(int)IMCUIIndex.ButtonConvert] = buttonConvert;
+            actControls[(int)IMCUIIndex.ButtonOptionOpenClose] = buttonOptionOpenClose;
+            actControls[(int)IMCUIIndex.ButtonAddImages] = buttonAddImages;
+            actControls[(int)IMCUIIndex.ButtonDeleteImages] = buttonDeleteImages;
+
+            actControls[(int)IMCUIIndex.ButtonBg] = buttonBg;
+
+            actControls[(int)IMCUIIndex.CheckboxOverwrite] = checkboxOverwrite;
+            actControls[(int)IMCUIIndex.CheckboxOutputFolder] = checkboxOutputFolder;
+            actControls[(int)IMCUIIndex.CheckboxSuffix] = checkboxSuffix;
+            actControls[(int)IMCUIIndex.CheckboxDeleteOrg] = checkboxDeleteOrg;
+
+            actControls[(int)IMCUIIndex.ListViewImages] = listViewImages;
+            actControls[(int)IMCUIIndex.PictureSample] = pictureSample;
+
+            actControls[(int)IMCUIIndex.GroupImageOption] = groupImageOption;
+            actControls[(int)IMCUIIndex.GroupMessageOption] = groupMessageOption;
+            actControls[(int)IMCUIIndex.GroupPathOption] = groupPathOption;
+
+            uiStateChecker = new IMCUIStateCheker(this, actControls);
+            uiStateChecker.UpdateState(IMCUIState.SetDefaultOption);
+
         }
         void InitToolTip()
         {
@@ -306,77 +328,6 @@ namespace ImageCompressor
             //toolTip.SetToolTip(checkRotateFirst, "Apply Rotation first, then Flip\r\n");
 
         }
-        void ConvertImage_Save(IMCFormatType convType, Bitmap bmp, string newfile)
-        {
-
-            //ResType == Webp
-            if (convType == IMCFormatType.Webp)
-            {
-                WebP.SaveLossy(bmp, newfile, (int)numscrollQuality.Value);
-            }
-            //Else ResType
-            else
-            {
-                var encodeParas = IMCImageFormatChecker.GetEncodeParameter((long)numscrollQuality.Value);
-                var info = IMCImageFormatChecker.encoderList[(int)convType];
-
-                bmp.Save(newfile, info, encodeParas);
-            }
-            bmp.Dispose();
-        }
-        void ConvertImage_GetSize(IMCData data, out int width, out int height)
-        {
-            if (data.convInfo.isSizeMode)
-            {
-                width = (int)(data.convInfo.resW * (float)data.imgInfo.bmpW / 100.0);
-                height = (int)(data.convInfo.resH * (float)data.imgInfo.bmpH / 100.0);
-            }
-            else
-            {
-                width = data.convInfo.resW;
-                height = data.convInfo.resH;
-            }
-        }
-
-        // Size가 먼저고 Rotate가 뒤임. 속으면 안됨.
-
-        void ConvertImage(int ID, IMCData data, string filePath, string resImgPath)
-        {
-            // adjust : (flip <-> Rotate) -> stretch
-            int resWidth = 0, resHeight = 0;
-
-            IMCFormatType convType = data.convInfo.formType;
-            //bool isRotationFirst = checkRotateFirst.Checked;
-            bool isStretchMode = data.convInfo.isStretchMode;
-            IMCFlipType flipType = (IMCFlipType)data.convInfo.flipMode;
-            IMCRotateType rotateType = (IMCRotateType)data.convInfo.rotateMode;
-            //IF FILE IS WEBP
-
-            using (IMCBitmap ibmp = new IMCBitmap(filePath))
-            {
-                ibmp.RotateFlip(rotateType, flipType);
-
-                ConvertImage_GetSize(data, out resWidth, out resHeight);
-
-                if (isStretchMode)
-                {
-                    ibmp.Stretch(resWidth, resHeight, data.convInfo.bgColor);
-                }
-                else
-                {
-                    ibmp.Resize(resWidth, resHeight);
-                }
-                //last function => rotate??
-
-                if (checkboxDelorg.Checked) // del 체크 -> 지움
-                {
-                    System.IO.File.Delete(filePath);
-                }
-
-                ConvertImage_Save(convType, ibmp.Data, resImgPath);
-            }
-        }
-
 
         bool ProcConvertImage(int ID, IMCData data, out string resMsg) //, string path, string newfile, string orgext)
         {
@@ -409,7 +360,7 @@ namespace ImageCompressor
             try
             {
 
-                ConvertImage(ID, imcDataTable[ID], fileFullPath, newFullPath);
+                IMCImageConverter.ConvertImage(ID, imcDataTable[ID], fileFullPath, newFullPath);
                 //img.Save(path + newfile,System.Drawing.Imaging.ImageFormat.Jpeg);
 
             }
@@ -431,13 +382,14 @@ namespace ImageCompressor
         }
         void StartConvertImages() //변환할 파일들, Drop 여부
         {
-            EnableControls(false); // Unable Controls
+            uiStateChecker.UpdateState(IMCUIState.Convert);
             ProcessProgressBar(0);
             int total = imcDataTable.Count;
             if (total == 0) //Well never 
             {
                 AppendAndSetMessage("[Error] No Files :(\r\n");
-                EnableControls(true); // Unable Controls
+                uiStateChecker.UpdateState(IMCUIState.FinishConvert);
+                return;
             }
 
             int suc = 0, fai = 0; //success count, failed count
@@ -466,7 +418,7 @@ namespace ImageCompressor
             SetLabelProgress("Converting Finished!");
             AppendTextMsg($"[Result] Success:{suc} Failed:{fai} Total:{total} \r\n\r\n");
 
-            EnableControls(true); // Unable Controls
+            uiStateChecker.UpdateState(IMCUIState.FinishConvert);
         }
 
 
@@ -494,9 +446,9 @@ namespace ImageCompressor
             if (checkboxOutputFolder.Checked)
             {
                 //match output path regex
-                if (!Regex.IsMatch(textBoxOutputFolder.Text, @"[_a-zA-Z0-9]+$"))
+                if (!Regex.IsMatch(textboxOutputFolder.Text, @"[_a-zA-Z0-9]+$"))
                 {
-                    textboxConvMessage.Text = $"[Error] Invalid output folder name:\"{textBoxOutputFolder.Text}\" Pattern : [_a-zA-Z0-9]+\r\n"; return false;
+                    textboxConvMessage.Text = $"[Error] Invalid output folder name:\"{textboxOutputFolder.Text}\" Pattern : [_a-zA-Z0-9]+\r\n"; return false;
                 }
             }
             return true;
@@ -565,26 +517,6 @@ namespace ImageCompressor
                 progbarConv.Invoke(new MethodInvoker(e));
             else e();
 
-        }
-
-        void EnableControls(bool flag = true) //컨트롤 활성화 여부 (flag)
-        {
-            //prevControls = actControls;
-            if (flag)
-            {
-                for (int i = 0; i < actControls.Count; i++)
-                {
-                    actControls[i].Enabled = prevControls[i];
-                }
-            }
-            else
-            {
-                //if(isPrevControlsSaved = true;
-                for (int i = 0; i < actControls.Count; i += 1)
-                {
-                    prevControls[i] = actControls[i].Enabled;
-                }
-            }
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -659,18 +591,23 @@ namespace ImageCompressor
 
         private void ImageConvert_DragEnter(object sender, DragEventArgs e)
         {
-            e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) ?
+            if (uiStateChecker.State == IMCUIState.View)
+            {
+                e.Effect = e.Data.GetDataPresent(DataFormats.FileDrop) ?
                 DragDropEffects.All : DragDropEffects.None;
+            }
         }
         private void ImageConvert_DragDrop(object sender, DragEventArgs e)
         {
             var paths = (string[])e.Data.GetData(DataFormats.FileDrop, false);
-            if (listViewImages.Enabled)
+            if (uiStateChecker.State == IMCUIState.View)
             {
                 foreach (var path in paths)
                 {
                     AppendImageInListView(path);
                 }
+
+                uiStateChecker.ProcessUI(IMCUIIndex.ButtonAddImages);
             }
 
 
@@ -683,31 +620,13 @@ namespace ImageCompressor
 
         private void radioRatio_CheckedChanged(object sender, EventArgs e)
         {
-            labelPercentW.Show();
-            labelPercentH.Show();
-            numscrollRatioW.Show();
-            numscrollRatioH.Show();
-            numscrollRatioW.Enabled = numscrollRatioH.Enabled = true;
-            numscrollHeight.Enabled = numscrollWidth.Enabled = false;
-            numscrollWidth.Hide();
-            numscrollHeight.Hide();
+            uiStateChecker.ProcessUI(IMCUIIndex.RadioRatio);
+            
         }
 
         private void radioSize_CheckedChanged(object sender, EventArgs e)
         {
-            labelPercentW.Hide();
-            labelPercentH.Hide();
-            numscrollWidth.Show();
-            numscrollHeight.Show();
-            numscrollHeight.Enabled = numscrollWidth.Enabled = true;
-            numscrollRatioW.Enabled = numscrollRatioH.Enabled = false;
-            numscrollRatioW.Hide();
-            numscrollRatioH.Hide();
-        }
-
-        private void groupBox4_Enter(object sender, EventArgs e)
-        {
-
+            uiStateChecker.ProcessUI(IMCUIIndex.RadioSize);
         }
 
         private void numericScroll_ValueChanged(object sender, EventArgs e)
@@ -729,20 +648,20 @@ namespace ImageCompressor
 
         private void checkBoxFolder_CheckedChanged(object sender, EventArgs e)
         {
-            textBoxOutputFolder.Enabled = checkboxOutputFolder.Checked;
+            textboxOutputFolder.Enabled = checkboxOutputFolder.Checked;
         }
 
         private void checkBoxDelorg_CheckedChanged(object sender, EventArgs e)
         {
-            if (checkboxDelorg.Checked)
+            if (checkboxDeleteOrg.Checked)
                 if (MessageBox.Show("Warning! Your files will be erased. Is it okay?", "Caution", MessageBoxButtons.YesNo)
                     == DialogResult.No)
-                    checkboxDelorg.Checked = false;
+                    checkboxDeleteOrg.Checked = false;
         }
 
         private void checkBox_suffix_CheckedChanged(object sender, EventArgs e)
         {
-            textBoxSuffix.Enabled = checkboxSuffix.Checked;
+            textboxSuffix.Enabled = checkboxSuffix.Checked;
         }
 
         private void checkBoxOverwrite_CheckedChanged(object sender, EventArgs e)
@@ -777,10 +696,11 @@ namespace ImageCompressor
         private void buttonCheckUpdate_Click(object sender, EventArgs e)
         {
             StartUpdateCheck();
+            
         }
         public async void StartUpdateCheck()
         {
-            EnableControls(false);
+            uiStateChecker.DisableUI();
             try
             {
                 await UpdateChecker.CheckLatestTagFromRepo("Noksek2", "ImageCompressor", "0.3.0");
@@ -788,9 +708,9 @@ namespace ImageCompressor
             catch (Exception ex)
             {
                 MessageBox.Show($"Update Check Failed: {ex.Message}", "Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
             }
-            EnableControls(true);
+            uiStateChecker.EnableUI();
+            this.buttonCheckUpdate.Enabled = false;
         }
         public class UpdateChecker
         {
@@ -878,15 +798,6 @@ namespace ImageCompressor
             //throw new Exception("Shit");
         }
 
-        private void checkRotateFirst_CheckedChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void comboImageFormat_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            buttonConvert.Enabled = true;
-        }
 
         private void buttonOptionSwitch_Click(object sender, EventArgs e)
         {
@@ -896,102 +807,14 @@ namespace ImageCompressor
 
             isRotateFlipFirst = (groupRotateFlip.Location.X < groupRatioSize.Location.X);
         }
-        void ChangeUIWhenStartOption()
-        {
-            buttonOptionOpenClose.Text = "Save";
-            if (!IsAllowToConvert())
-            {
-                buttonOptionOpenClose.Enabled = false;
-            }
-            listViewImages.Height = closeOptionHeight;
-            groupImageOption.Show();
-            groupPathOption.Show();
-
-            buttonConvert.Enabled = false;
-            buttonAddImages.Enabled = false;
-            buttonDeleteImages.Enabled = false;
-            listViewImages.Enabled = false;
-        }
-        bool SetControlsFromData(IMCConvInfoData convOpt, IMCPathInfoData pathOpt)
-        {
-
-            //0,,1,res,0,,0,0
-            //Path Option
-            buttonSaveMode.Text = pathOpt.isPathMode ? "Path" : "Auto";
-            textboxPath.Text = pathOpt.savePath;
-
-            //res pathOpt[3]; 
-            checkboxSuffix.Checked = pathOpt.isSuffix;
-            textBoxSuffix.Text = pathOpt.resSuffix;
 
 
-            checkboxOverwrite.Checked = pathOpt.isOverwrite;
-            checkboxDelorg.Checked = pathOpt.isDeleteOrigin;
-            checkboxOutputFolder.Checked = pathOpt.isOutputFolder;
-            textBoxOutputFolder.Text = pathOpt.resPath;
-
-
-            if (convOpt.isSizeMode)
-            {
-                radioRatio.Checked = false;
-                radioSize.Checked = true;
-            }
-            else
-            {
-                radioRatio.Checked = true;
-                radioSize.Checked = false;
-            }
-
-            if (radioRatio.Checked)
-            {
-                numscrollRatioW.Value = convOpt.resW;
-                numscrollRatioH.Value = convOpt.resH;
-            }
-            else
-            {
-                numscrollWidth.Value = convOpt.resW;
-                numscrollHeight.Value = convOpt.resH;
-            }
-
-            comboFlip.SelectedIndex = (int)convOpt.flipMode;
-            comboRotation.SelectedIndex = (int)convOpt.rotateMode;
-
-            comboStretch.SelectedIndex = convOpt.isStretchMode ? 1 : 0;
-            buttonBg.BackColor = convOpt.bgColor;
-            int formTypeIdx = (int)convOpt.formType;
-            if (formTypeIdx >= (int)IMCFormatType.EnGif)
-                comboImageFormat.SelectedIndex = -1;
-            numscrollQuality.Value = (int)convOpt.quality;
-            return true;
-        }
-
-        void StartOption()
-        {
-            var items = listViewImages.Items[listViewImages.SelectedIndices[0]].SubItems;
-            int ID = int.Parse(items[0].Text);
-            IMCImageInfoData imgInfo = imcDataTable[ID].imgInfo;
-            IMCConvInfoData convInfo = imcDataTable[ID].convInfo;
-            IMCPathInfoData pathInfo = imcDataTable[ID].pathInfo;
-
-            if (SetControlsFromData(convInfo, pathInfo))
-            {
-                ChangeUIWhenStartOption();
-            }
-        }
-        void StartDefaultOption()
-        {
-
-            if (SetControlsFromData(defaultIMCData.convInfo, defaultIMCData.pathInfo))
-            {
-                ChangeUIWhenStartOption();
-            }
-        }
-        void MakeTextFromControls(out string convOptText, out string pathOptText)
+        public void MakeTextFromControls(out string convOptText, out string pathOptText)
         {
             //RatioSize{0:ratio/1:custom, W, H} 
             if (radioSize.Checked)
             {
-                convOptText = $"1,{numscrollWidth.Value},{numscrollHeight.Value},";
+                convOptText = $"1,{numscrollImageW.Value},{numscrollImageH.Value},";
             }
             else
             {
@@ -1006,13 +829,13 @@ namespace ImageCompressor
             //PathOption{0:Auto/1:Path, }
             pathOptText = $"{(buttonSaveMode.Text == "Auto" ? 0 : 1)},"
                 + $"{(buttonSaveMode.Text == "Auto" ? "" : textboxPath.Text)},"
-                + $"{(checkboxOutputFolder.Checked ? 1 : 0)},{textBoxOutputFolder.Text},"
-                + $"{(checkboxSuffix.Checked ? 1 : 0)},{textBoxSuffix.Text},"
-                + $"{(checkboxOverwrite.Checked ? 1 : 0)},{(checkboxDelorg.Checked ? 1 : 0)}"
+                + $"{(checkboxOutputFolder.Checked ? 1 : 0)},{textboxOutputFolder.Text},"
+                + $"{(checkboxSuffix.Checked ? 1 : 0)},{textboxSuffix.Text},"
+                + $"{(checkboxOverwrite.Checked ? 1 : 0)},{(checkboxDeleteOrg.Checked ? 1 : 0)}"
                 ;
         }
 
-        void MakeDefaultDataFromControls()
+        public void MakeDefaultDataFromControls()
         {
             MakeConvInfoDataFromControls(out defaultIMCData.convInfo);
             MakePathInfoDataFromControls(out defaultIMCData.pathInfo);
@@ -1020,15 +843,15 @@ namespace ImageCompressor
             defaultPathInfoText = defaultIMCData.pathInfo.MakeText();
             defaultConvInfoText = defaultIMCData.convInfo.MakeText();
         }
-        void MakeConvInfoDataFromControls(out IMCConvInfoData conv)
+        public void MakeConvInfoDataFromControls(out IMCConvInfoData conv)
         {
             //RatioSize{0:ratio/1:custom, W, H} 
             if (radioSize.Checked)
             {
 
                 conv.isSizeMode = true;
-                conv.resW = (int)numscrollWidth.Value;
-                conv.resH = (int)numscrollHeight.Value;
+                conv.resW = (int)numscrollImageW.Value;
+                conv.resH = (int)numscrollImageH.Value;
             }
             else
             {
@@ -1047,50 +870,26 @@ namespace ImageCompressor
             conv.formType = (IMCFormatType)comboImageFormat.SelectedIndex;
             conv.quality = (int)numscrollQuality.Value;
         }
-        void MakePathInfoDataFromControls(out IMCPathInfoData path)
+        public void MakePathInfoDataFromControls(out IMCPathInfoData path)
         {
             //PathOption{0:Auto/1:Path, }
             path.isPathMode = buttonSaveMode.Text == "Auto";
             path.isOutputFolder = checkboxOutputFolder.Checked;
             path.isSuffix = checkboxSuffix.Checked;
             path.isOverwrite = checkboxOverwrite.Checked;
-            path.isDeleteOrigin = checkboxDelorg.Checked;
-            path.resSuffix = textBoxSuffix.Text;
-            path.resPath = textBoxOutputFolder.Text;
+            path.isDeleteOrigin = checkboxDeleteOrg.Checked;
+            path.resSuffix = textboxSuffix.Text;
+            path.outputFolder = textboxOutputFolder.Text;
             path.savePath = textboxPath.Text;
 
-        }
-        IMCImageInfoData MakeImageInfoDataFrom(string path, int ID, int W, int H, IMCFormatType formType)
-        {
-            IMCImageInfoData imgInfo = new IMCImageInfoData();
-            //PathOption{0:Auto/1:Path, }
-            imgInfo.bmpW = W;
-            imgInfo.bmpH = H;
-            imgInfo.formType = formType;
-            imgInfo.bmpID = ID;
-            imgInfo.bmpPath = path;
-
-            return imgInfo;
         }
         IMCData MakeIMCDataFrom(string path, int ID, int W, int H, IMCFormatType formType)
         {
             IMCData data = new IMCData();
-            data.imgInfo = MakeImageInfoDataFrom(path, ID, W, H, formType);
+            data.imgInfo = IMCImageInfoData.New(path, ID, W, H, formType);
             MakePathInfoDataFromControls(out data.pathInfo);
             MakeConvInfoDataFromControls(out data.convInfo);
             return data;
-        }
-        void HideUIWhenCloseOption()
-        {
-            listViewImages.Enabled = true;
-            buttonOptionOpenClose.Text = listViewImages.SelectedItems.Count == 0 ? "Default Opt" : "Option";
-            listViewImages.Height = openOptionHeight;
-            groupImageOption.Hide();
-            groupPathOption.Hide();
-
-            //buttonConvert.Enabled = true;
-            buttonAddImages.Enabled = true;
-            buttonDeleteImages.Enabled = true;
         }
         bool AppendOptionInListView()
         {
@@ -1132,7 +931,7 @@ namespace ImageCompressor
 
                     }
                     //MakeIMCDataFrom(path, bmp.Width, bmp.Height, imgType);
-                    IMCImageInfoData imgInfo = MakeImageInfoDataFrom(path, bitmapIDCount, bmp.Width, bmp.Height, formType);
+                    IMCImageInfoData imgInfo = IMCImageInfoData.New(path, bitmapIDCount, bmp.Width, bmp.Height, formType);
 
                     listViewImages.Items.Add(
                         new ListViewItem(
@@ -1169,64 +968,95 @@ namespace ImageCompressor
 
         private void buttonOptionOpenClose_Click(object sender, EventArgs e)
         {
-            if (listViewImages.SelectedItems.Count == 1)
+            if (uiStateChecker.State == IMCUIState.View)
             {
-                //Current : Setting Option -> Close Option
-                if (listViewImages.Height < openOptionHeight)
+                int listSelectedCount = listViewImages.SelectedItems.Count;
+                if (listSelectedCount == 1)
                 {
-                    HideUIWhenCloseOption();
-                    AppendOptionInListView();
-                }
-                //Current : No Setting -> Open Option
-                else
-                {
-                    StartOption();
-                }
-                failedOptionCount = 0;
-                labelProgress.Text = "";
-            }
-            else if (listViewImages.SelectedItems.Count == 0)
-            {
-                //default option;zzzz
-                if (listViewImages.Height < openOptionHeight)
-                {
-                    HideUIWhenCloseOption();
-                    MakeDefaultDataFromControls();
-                }
-                else
-                {
-                    StartDefaultOption();
-                }
-                failedOptionCount = 0;
-                labelProgress.Text = "";
-            }
-            else
-            {
+                    uiStateChecker.UpdateState(IMCUIState.SetImageOption);
 
-                labelProgress.Text = "To set option, Select ONE LINE in the List.(" + failedOptionCount + ")";
-                failedOptionCount += 1;
+                    failedOptionCount = 0;
+                    labelProgress.Text = "";
+                }
+                else if(listSelectedCount == 0)
+                {
+                    uiStateChecker.UpdateState(IMCUIState.SetDefaultOption);
+                    
+                    failedOptionCount = 0;
+                    labelProgress.Text = "";
+                }
+                else
+                {
+                    labelProgress.Text = "To set option, Select ONE LINE in the List.(" + failedOptionCount + ")";
+                    failedOptionCount += 1;
+                }
             }
-        }
-        void ParseItemFromListView(int selIdx, out string[] imageInfo, out string[] convOpt, out string[] pathOpt)
-        {
-            var sub = listViewImages.Items[selIdx].SubItems;
-            imageInfo = sub[2].Text.Split(',');
-            convOpt = sub[3].Text.Split(',');
-            pathOpt = sub[4].Text.Split(',');
+            else if (uiStateChecker.State == IMCUIState.SetDefaultOption) 
+            {
+                uiStateChecker.UpdateState(IMCUIState.View);
+            }
+            else if (uiStateChecker.State == IMCUIState.SetImageOption)
+            {
+                uiStateChecker.UpdateState(IMCUIState.View);
+            }
+            return; 
+            //if (listViewImages.SelectedItems.Count == 1)
+            //{
+            //
+            //    //Current : Setting Option -> Close Option
+            //    if (listViewImages.Height < uiStateChecker.OpenOptionHeight)
+            //    {
+            //        HideUIWhenCloseOption();
+            //        AppendOptionInListView();
+            //    }
+            //    //Current : No Setting -> Open Option
+            //    else
+            //    {
+            //        StartOption();
+            //    }
+            //    failedOptionCount = 0;
+            //    labelProgress.Text = "";
+            //}
+            //else if (listViewImages.SelectedItems.Count == 0)
+            //{
+            //    //default option -> view
+            //    if (listViewImages.Height < uiStateChecker.OpenOptionHeight)
+            //    {
+            //        HideUIWhenCloseOption();
+            //        MakeDefaultDataFromControls();
+            //    }
+            //    else
+            //    {
+            //        StartDefaultOption();
+            //    }
+            //    
+            //}
+            //else
+            //{
+            //
+            //    
+            //}
         }
         private void buttonAddImages_Click(object sender, EventArgs e)
         {
             string[] paths;
+            bool isEnable = false;
             if (OpenImagesFromDialog(out paths))
             {
                 foreach (var path in paths)
                 {
                     if (AppendImageInListView(path))
                     {
-
+                        isEnable = true;
                     }
                 }
+                if (isEnable)
+                {
+                    uiStateChecker.ProcessUI(IMCUIIndex.ButtonAddImages);
+                }
             }
+
+
             //AppendImageInListView();
         }
 
@@ -1240,18 +1070,12 @@ namespace ImageCompressor
 
                 listViewImages.Items.Remove(listViewImages.SelectedItems[i]);
             }
+            uiStateChecker.ProcessUI(IMCUIIndex.ButtonDeleteImages);
         }
 
         private void listViewImages_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (listViewImages.SelectedItems.Count == 0)
-            {
-                buttonOptionOpenClose.Text = "Default Opt";
-            }
-            else if (buttonOptionOpenClose.Text == "Default Opt")
-            {
-                buttonOptionOpenClose.Text = "Option";
-            }
+            uiStateChecker.ProcessUI(IMCUIIndex.ListViewImages);
         }
 
         private void buttonSetDefault_Click(object sender, EventArgs e)
@@ -1265,11 +1089,6 @@ namespace ImageCompressor
                     items[(int)IMCColumType.PathOption].Text = defaultPathInfoText;
                 }
             }
-        }
-
-        private void checkboxLowRAM_CheckedChanged(object sender, EventArgs e)
-        {
-
         }
 
         private void buttonConvert_Click(object sender, EventArgs e)
