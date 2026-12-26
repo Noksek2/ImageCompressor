@@ -67,6 +67,18 @@ namespace ImageCompressor
         {
             return $"{bmpW}x{bmpH} {formType}";
         }
+
+        static public IMCImageInfoData New(string path, int ID, int W, int H, IMCFormatType formType)
+        {
+            IMCImageInfoData infoData = new IMCImageInfoData() {
+                bmpW = W,
+                bmpH = H,
+                formType = formType,
+                bmpID = ID,
+                bmpPath = path
+            };
+            return infoData;
+        }
     }
     public struct IMCConvInfoData
     {
@@ -93,11 +105,12 @@ namespace ImageCompressor
         public bool isOverwrite;
         public bool isDeleteOrigin;
         public string savePath;
-        public string resPath;
+        public string outputFolder;
         public string resSuffix;
         public string MakeText()
         {
-            return $"{(!isPathMode?"Auto":"Path")}:{savePath},{(isOutputFolder?resPath:"-")},{(isSuffix ? resSuffix: "-")},over:{(!isOverwrite ? 0 : 1)},del:{(!isDeleteOrigin? 0 : 1)}";
+            return $"{(!isPathMode?"Auto":"Path")}:{savePath},{(isOutputFolder?outputFolder:"-")},"
+                + $"{(isSuffix ? resSuffix: "-")},over:{(!isOverwrite ? 0 : 1)},del:{(!isDeleteOrigin? 0 : 1)}";
         }
     }
 
@@ -106,6 +119,7 @@ namespace ImageCompressor
         public IMCImageInfoData imgInfo;
         public IMCConvInfoData convInfo;
         public IMCPathInfoData pathInfo;
+
     }
 
 
@@ -118,7 +132,8 @@ namespace ImageCompressor
         //formatStringList
         public static readonly string[] formatStrings = { "png", "jpeg", "bmp", "webp", "tiff" };
 
-        public static readonly Dictionary<string, IMCFormatType> formatDict = new Dictionary<string, IMCFormatType>{
+        public static readonly Dictionary<string, IMCFormatType> formatDict 
+            = new Dictionary<string, IMCFormatType>{
             { "webp", IMCFormatType.Webp},
             { "png", IMCFormatType.Png},
             { "jpg", IMCFormatType.Jpg},
@@ -334,7 +349,7 @@ namespace ImageCompressor
 
         public static bool SetFromPathInfo(IMCData data, string fileFullPath, out string newPath, out string newFullPath)
         {
-            int idxFileName = fileFullPath.LastIndexOf('/') + 1;
+            int idxFileName = fileFullPath.LastIndexOf('\\') + 1;
             string fileName = fileFullPath.Substring(idxFileName);
             string orgPath = fileFullPath.Substring(0, idxFileName - 1);
             string newFileName = fileName.Substring(0, fileName.LastIndexOf('.'));
@@ -351,16 +366,91 @@ namespace ImageCompressor
             }
             else
             {
-                newPath = orgPath + data.pathInfo.resPath;
+                newPath = orgPath + data.pathInfo.outputFolder;
             }
 
             if (data.pathInfo.isOutputFolder)
             {
-                newPath += data.pathInfo.resPath + '\\';
+                newPath += data.pathInfo.outputFolder + '\\';
             }
             newFullPath = newPath + newFileName;
             return true;
         }
+
+
+
+
+        static void ConvertImage_Save(IMCFormatType convType, Bitmap bmp, string newfile, int quality)
+        {
+
+            //ResType == Webp
+            if (convType == IMCFormatType.Webp)
+            {
+                WebP.SaveLossy(bmp, newfile, quality);
+            }
+            //Else ResType
+            else
+            {
+                var encodeParas = IMCImageFormatChecker.GetEncodeParameter((long)quality);
+                var info = IMCImageFormatChecker.encoderList[(int)convType];
+
+                bmp.Save(newfile, info, encodeParas);
+            }
+            bmp.Dispose();
+        }
+        static void ConvertImage_GetSize(IMCData data, out int width, out int height)
+        {
+            if (data.convInfo.isSizeMode)
+            {
+                width = (int)(data.convInfo.resW * (float)data.imgInfo.bmpW / 100.0);
+                height = (int)(data.convInfo.resH * (float)data.imgInfo.bmpH / 100.0);
+            }
+            else
+            {
+                width = data.convInfo.resW;
+                height = data.convInfo.resH;
+            }
+        }
+
+        // Size가 먼저고 Rotate가 뒤임. 속으면 안됨.
+
+        public static void ConvertImage(int ID, IMCData data, string filePath, string resImgPath)
+        {
+            // adjust : (flip <-> Rotate) -> stretch
+            int resWidth = 0, resHeight = 0;
+
+            IMCFormatType convType = data.convInfo.formType;
+            //bool isRotationFirst = checkRotateFirst.Checked;
+            bool isStretchMode = data.convInfo.isStretchMode;
+            IMCFlipType flipType = (IMCFlipType)data.convInfo.flipMode;
+            IMCRotateType rotateType = (IMCRotateType)data.convInfo.rotateMode;
+            //IF FILE IS WEBP
+
+            using (IMCBitmap ibmp = new IMCBitmap(filePath))
+            {
+                ibmp.RotateFlip(rotateType, flipType);
+
+                ConvertImage_GetSize(data, out resWidth, out resHeight);
+
+                if (isStretchMode)
+                {
+                    ibmp.Stretch(resWidth, resHeight, data.convInfo.bgColor);
+                }
+                else
+                {
+                    ibmp.Resize(resWidth, resHeight);
+                }
+                //last function => rotate??
+
+                if (data.pathInfo.isDeleteOrigin) // del 체크 -> 지움
+                {
+                    System.IO.File.Delete(filePath);
+                }
+
+                ConvertImage_Save(convType, ibmp.Data, resImgPath, data.convInfo.quality);
+            }
+        }
+
     }
     public class IMCBitmap : IDisposable
     {
@@ -428,40 +518,5 @@ namespace ImageCompressor
             // --- 수정 끝 ---
         }
     }
-    public enum IMCUIState : int
-    {
-        View,
-        SetDefaultOption,
-        SetImageOption,
-        Convert,
-        FinishConvert,
-    }
-
-
-    enum IMCUIIndex : int
-    {
-        ComboFormat,
-        NumQualiy,
-        ComboRotate,
-        ComboFlip,
-        NumImageW,
-        NumImageH,
-        NumRatioW,
-        NumRatioH,
-        MaxCount,
-    }
-    public class IMCUIStateCheker
-    {
-        IMCUIState state;
-        Control[] controls;
-        public IMCUIState State { get { return state; } }
-        public IMCUIStateCheker(Control[] _controls)
-        {
-            this.controls = _controls;
-        }
-        public void UpdateState(IMCUIState nextState)
-        {
-            state = nextState;
-        }
-    }
+    
 }
